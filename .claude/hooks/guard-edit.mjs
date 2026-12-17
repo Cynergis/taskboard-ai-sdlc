@@ -23,7 +23,7 @@ if (tool === "Bash") {
   process.exit(0);
 }
 
-const target = args.file_path ?? args.path ?? args.notebook_path;
+const target = args.file_path ?? args.path ?? args.notebook_path ?? args.fileName; // fileName: Playwright's generator
 const path = target ? relative(root, resolve(input.cwd ?? root, target)) : "";
 
 if (["Read", "Grep", "Glob"].includes(tool)) {
@@ -55,7 +55,7 @@ if (agent === "playwright-test-healer" && !path.startsWith("tests/browser/")) de
 // A change to what an existing test expects goes to a person. This is a text heuristic: see the playbook for its limits.
 if (path.startsWith("tests/") && agent !== "test-writer" && existsSync(resolve(root, path))) {
   const before = readFileSync(resolve(root, path), "utf8");
-  let after = args.content ?? before;
+  let after = args.content ?? args.code ?? before;
   for (const e of args.edits ?? (args.old_string === undefined ? [] : [args]))
     after = e.replace_all ? after.split(e.old_string).join(e.new_string) : after.replace(e.old_string, () => e.new_string);
   if (assertions(before) !== assertions(after))

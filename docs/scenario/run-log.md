@@ -14,6 +14,8 @@ What happened when the scenario was run, in order, failures included. Started 17
 | S5 | `npx playwright init-agents --loop=claude` wrote three agents and `.mcp.json`. The healer's own prompt tells it to fix "assertions and expected values", and to mark a test `test.fixme()` if it thinks the product is broken. | A hook sends both kinds of edit to a person, and `npm run lint` fails on a skipped test. |
 | S6 | The edit hook blocked a harmless command because it merely contained the words of the approval command. | Narrowed the rule to running the command or writing its file. |
 | S7 | The Stop hook crashed in three of its first tests. Claude Code ignores a Stop hook that crashes, so the gate would have stood open. | Fixed the causes. A crash now counts as a failed round. |
+| S8 | Playwright's generator writes test files through its own tool, `generator_write_test`, which Playwright labels "readOnly". A hook on `Edit` and `Write` never sees it. | Added that tool to the hook's matcher, with a test. |
+| S9 | The `claude` command line had an expired sign-in: `OAuth session expired and could not be refreshed`. | HUMAN: `claude auth login`. |
 
-Control tests after setup: 16 of 16 pass (`npm run test:controls`). They use a fake model, so they prove the
+Control tests after setup: 17 of 17 pass (`npm run test:controls`). They use a fake model, so they prove the
 hooks' logic and not a real model's judgement.

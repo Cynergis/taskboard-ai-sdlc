@@ -103,6 +103,17 @@ describe("edit guard", () => {
     expect(write("tests/unit/new.test.ts")).toBe("deny");
   });
 
+  it("watches the Playwright generator, which writes tests through a tool of its own", () => {
+    const tool = "mcp__playwright-test__generator_write_test";
+    const settings = readFileSync(join(HOOKS, "../settings.json"), "utf8");
+    expect(settings).toContain(tool);
+    startBuild();
+    expect(use(tool, { fileName: "tests/browser/a.spec.ts", code: TEST })).toBe("deny");
+    approveTestPlan();
+    expect(use(tool, { fileName: "tests/browser/a.spec.ts", code: TEST })).toBe("pass");
+    expect(use(tool, { fileName: "tests/unit/old.test.ts", code: "" })).toBe("ask");
+  });
+
   it("blocks Claude from approving the test plan, but not from naming it", () => {
     startBuild();
     expect(write("specs/f/test-plan.approved.json")).toBe("deny");
