@@ -1,0 +1,12 @@
+node_modules/
+*.db
+*.db-*
+test-results/
+playwright-report/
+.gate/
+.env*
+.DS_Store
+# Source material that stays private (the repository is meant to be public)
+AI-SDLC-handoff.md
+*.pdf
+.claude/settings.local.json

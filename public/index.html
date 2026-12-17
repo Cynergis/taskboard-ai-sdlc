@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Taskboard</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Taskboard</h1>
+      <label for="list">List</label>
+      <select id="list"></select>
+      <form id="new-task">
+        <label>Title <input name="title" maxlength="200" required /></label>
+        <label>Owner <input name="owner" maxlength="100" /></label>
+        <label>Due date <input name="dueDate" type="date" /></label>
+        <button>Add task</button>
+      </form>
+      <p id="error" role="alert" hidden></p>
+      <ul id="tasks" aria-label="Tasks"></ul>
+    </main>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>
