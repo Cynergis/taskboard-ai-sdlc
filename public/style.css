@@ -10,3 +10,7 @@ input, select, button { font: inherit; padding: 0.35rem 0.6rem; }
 #tasks .title { font-weight: 600; }
 #tasks .details { color: #566074; flex: 1; }
 #tasks .done .title { text-decoration: line-through; }
+#tasks .banner { flex-basis: 100%; margin: 0; padding: 0.3rem 0.6rem; border-radius: 4px;
+  background: #fff4d6; color: #7a4b00; }
+#tasks .banner a { color: inherit; font-weight: 600; }
+#tasks li.highlight { outline: 3px solid #e0a100; outline-offset: 2px; background: #fffbe8; }

@@ -26,5 +26,14 @@ export function openDb(path = ":memory:"): Db {
   const db = new DatabaseSync(path);
   db.exec("PRAGMA foreign_keys = ON;");
   db.exec(SCHEMA);
+  migrate(db);
   return db;
+}
+
+/** Adds the columns that later versions need. Safe to run on every open. */
+function migrate(db: Db): void {
+  const columns = db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[];
+  if (!columns.some((c) => c.name === "duplicate_of")) {
+    db.exec("ALTER TABLE tasks ADD COLUMN duplicate_of INTEGER REFERENCES tasks(id)");
+  }
 }
