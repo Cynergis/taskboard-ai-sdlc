@@ -4,6 +4,7 @@ node_modules/
 test-results/
 playwright-report/
 .gate/
+.verify/
 .env*
 .DS_Store
 # Source material that stays private (the repository is meant to be public)

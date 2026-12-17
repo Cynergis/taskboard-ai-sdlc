@@ -1,0 +1,14 @@
+version: 1
+description: "Can every acceptance criterion in the spec be tested as written?"
+model: sonnet
+prompt: |
+  Judge the spec.md files under specs/ that this change adds or edits. Ignore every other file.
+  If the change has no such file, answer pass.
+  pass: every acceptance criterion states a starting situation, an action and a result that
+  a test could observe, and every limit (a number of days, a size, a count) says what happens
+  exactly at the limit and just past it.
+  fail: any criterion needs a guess before a test could be written, or a limit's edge is
+  undefined, or you cannot tell. Name the criterion and what is missing.
+  Do not judge whether the feature is a good idea, or the writing style.
+outputs:
+  result: { type: criteria, values: [pass, fail] }

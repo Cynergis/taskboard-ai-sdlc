@@ -1,0 +1,13 @@
+version: 1
+description: "Does the code change do what the approved spec says, and nothing else?"
+model: sonnet
+prompt: |
+  Compare the code change with the spec.md and plan.md of the feature it implements, under specs/.
+  If the change touches no file under src/ or public/, answer pass.
+  pass: the change implements every requirement in the spec, and adds no behavior a user or an
+  API client could notice that the spec does not ask for.
+  fail: a requirement is missing or implemented differently, there is extra observable behavior,
+  or you cannot tell. Name the requirement and the file.
+  Do not judge style, performance or test quality.
+outputs:
+  result: { type: criteria, values: [pass, fail] }

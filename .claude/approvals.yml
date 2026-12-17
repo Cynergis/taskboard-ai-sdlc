@@ -1,0 +1,10 @@
+version: 1
+mode: observe
+rules:
+  - purpose: "A change takes one person who isn't an author. No classifier can change this."
+    paths: ["**"]
+    nested: inherit
+    verdict:
+      claude: comments
+      seats: [{ count: 1, from: [humans, "!pr/authors"] }]
+    advisory: [claude/code_review, repo/spec_testable, repo/diff_matches_spec]

@@ -9,11 +9,14 @@
   "scripts": {
     "start": "node --disable-warning=ExperimentalWarning --import tsx src/server.ts",
     "seed": "node --disable-warning=ExperimentalWarning --import tsx scripts/seed.ts",
-    "lint": "eslint .",
+    "lint": "eslint . && node scripts/check-skips.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:browser": "playwright test",
-    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:browser"
+    "test:all": "npm run lint && npm run typecheck && npm test && npm run test:browser",
+    "test:controls": "vitest run --config tests/controls/vitest.config.ts",
+    "approve:test-plan": "node scripts/approve-test-plan.mjs",
+    "app:verify": "TASKBOARD_DB=.verify/app.db npm run seed && TASKBOARD_DB=.verify/app.db PORT=4300 npm start"
   },
   "dependencies": {
     "fastify": "^5.12.10"
@@ -25,6 +28,7 @@
     "tsx": "^4.23.16",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "yaml": "^2.9.1"
   }
 }

@@ -1,0 +1,36 @@
+# The GitHub tier's code checks. Branch protection makes these jobs required.
+name: CI
+on:
+  pull_request:
+  push: { branches: [main] }
+permissions: { contents: read }
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:all
+      - run: npm run test:controls
+      - name: Traceability
+        if: github.event_name == 'pull_request'
+        run: node scripts/ci-trace.mjs
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: browser-traces, path: test-results }
+  sast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions: { contents: read, security-events: write }
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: github/codeql-action/init@v4
+        with: { languages: javascript-typescript }
+      - uses: github/codeql-action/analyze@v4
