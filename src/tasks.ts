@@ -32,7 +32,8 @@ const TASK_COLUMNS = `id, list_id AS listId, title, owner, due_date AS dueDate,
 export const DUPLICATE_WINDOW_MS = 720 * 60 * 60 * 1000;
 
 /** The form of a title used to compare it: trimmed, inner white space as one space,
- *  lower case, and one Unicode encoding (NFC). */
+ *  lower case, and one Unicode encoding (NFC). It is normalised again after lower casing, because
+ *  some letters have a single-character form only in lower case, such as "j" with a caron. */
 export function titleKey(title: string): string {
   return title.trim().replace(/\s+/g, " ").normalize("NFC").toLowerCase().normalize("NFC");
 }

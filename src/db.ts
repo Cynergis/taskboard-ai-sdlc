@@ -4,6 +4,7 @@ import { DatabaseSync } from "node:sqlite";
 
 export type Db = DatabaseSync;
 
+// The first version's tables. Later columns, such as tasks.duplicate_of, are added by migrate().
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS lists (
   id INTEGER PRIMARY KEY,
