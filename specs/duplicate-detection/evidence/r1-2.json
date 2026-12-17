@@ -1,0 +1,32 @@
+{
+  "criterion": "R1.2",
+  "setup": "fresh list with no task",
+  "steps": [
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/2/tasks",
+        "body": {
+          "title": "Buy milk"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 3,
+        "listId": 2,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    }
+  ],
+  "checks": {
+    "status201": true,
+    "duplicateOfNull": true
+  },
+  "pass": true
+}

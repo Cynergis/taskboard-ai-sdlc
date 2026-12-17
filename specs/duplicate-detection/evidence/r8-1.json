@@ -1,0 +1,27 @@
+{
+  "criterion": "R8.1",
+  "earlierRowId": "task-1",
+  "viewport": {
+    "width": 900,
+    "height": 500
+  },
+  "mouse": {
+    "earlierInViewBefore": false,
+    "earlierInViewAfter": true,
+    "highlightedRows": [
+      "task-1"
+    ],
+    "backgroundBefore": "rgb(255, 255, 255)",
+    "backgroundAfter": "rgb(255, 251, 232)"
+  },
+  "keyboard": {
+    "earlierInViewBefore": false,
+    "highlightedBefore": [],
+    "earlierInViewAfter": true,
+    "highlightedRows": [
+      "task-1"
+    ],
+    "backgroundAfter": "rgb(255, 251, 232)"
+  },
+  "pass": true
+}

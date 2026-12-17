@@ -1,0 +1,72 @@
+{
+  "criterion": "R6.2",
+  "setup": "unflagged task returned on creation, in a list and on completion",
+  "steps": [
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/27/tasks",
+        "body": {
+          "title": "Walk the dog"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 55,
+        "listId": 27,
+        "title": "Walk the dog",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "GET",
+        "path": "/api/lists/27/tasks"
+      },
+      "status": 200,
+      "response": [
+        {
+          "id": 55,
+          "listId": 27,
+          "title": "Walk the dog",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "completedAt": null,
+          "duplicateOf": null
+        }
+      ]
+    },
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/tasks/55/complete",
+        "body": {}
+      },
+      "status": 200,
+      "response": {
+        "id": 55,
+        "listId": 27,
+        "title": "Walk the dog",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": "2026-12-01T10:00:00.000Z",
+        "duplicateOf": null
+      }
+    }
+  ],
+  "checks": {
+    "onCreate": true,
+    "inList": true,
+    "onCompletion": true
+  },
+  "pass": true
+}

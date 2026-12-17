@@ -1,0 +1,16 @@
+{
+  "criterion": "R7.4",
+  "bannerBefore": "Possible duplicate of Buy milk",
+  "flaggedRowAfter": {
+    "id": "task-19",
+    "title": "buy milk",
+    "banner": null,
+    "bannerLinkText": null,
+    "bannerLinkHref": null,
+    "highlighted": false,
+    "background": "rgb(255, 255, 255)",
+    "outline": "none rgb(29, 35, 48)"
+  },
+  "noReload": true,
+  "pass": true
+}

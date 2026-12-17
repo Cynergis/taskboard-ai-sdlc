@@ -1,0 +1,52 @@
+{
+  "criterion": "R2.5",
+  "setup": "open task \"Café\" (code points: 43 61 66 e9); new title code points: 43 61 66 65",
+  "steps": [
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/10/tasks",
+        "body": {
+          "title": "Café"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 16,
+        "listId": 10,
+        "title": "Café",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/10/tasks",
+        "body": {
+          "title": "Cafe"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 17,
+        "listId": 10,
+        "title": "Cafe",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    }
+  ],
+  "checks": {
+    "notFlagged": true
+  },
+  "pass": true
+}

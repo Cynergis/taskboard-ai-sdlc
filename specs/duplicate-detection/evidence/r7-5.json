@@ -1,0 +1,16 @@
+{
+  "criterion": "R7.5",
+  "bannerBefore": "Possible duplicate of Filler 3",
+  "rowAfter": {
+    "id": "task-20",
+    "title": "filler 3",
+    "banner": null,
+    "bannerLinkText": null,
+    "bannerLinkHref": null,
+    "highlighted": false,
+    "background": "rgb(255, 255, 255)",
+    "outline": "none rgb(29, 35, 48)"
+  },
+  "noReload": true,
+  "pass": true
+}

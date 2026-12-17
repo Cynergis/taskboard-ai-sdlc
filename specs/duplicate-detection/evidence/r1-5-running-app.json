@@ -1,0 +1,117 @@
+{
+  "criterion": "R1.5 (and R1.1 shape) on the seeded running app",
+  "steps": [
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/lists/2/tasks"
+      },
+      "status": 200,
+      "response": [
+        {
+          "id": 3,
+          "listId": 2,
+          "title": "Send the report",
+          "owner": "Ana",
+          "dueDate": "2027-01-15",
+          "createdAt": "2026-12-14T18:41:46.222Z",
+          "completedAt": null,
+          "duplicateOf": null
+        },
+        {
+          "id": 17,
+          "listId": 2,
+          "title": "<img src=x onerror=alert(1)>",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-17T18:42:36.436Z",
+          "completedAt": null,
+          "duplicateOf": null
+        },
+        {
+          "id": 18,
+          "listId": 2,
+          "title": "<img src=x onerror=alert(1)>",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-17T18:42:36.437Z",
+          "completedAt": null,
+          "duplicateOf": 17
+        }
+      ]
+    },
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/2/tasks",
+        "body": {
+          "title": "Send the report",
+          "owner": "Sam",
+          "dueDate": "2027-02-01"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 22,
+        "listId": 2,
+        "title": "Send the report",
+        "owner": "Sam",
+        "dueDate": "2027-02-01",
+        "createdAt": "2026-12-17T18:42:56.021Z",
+        "completedAt": null,
+        "duplicateOf": 3
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/lists/2/tasks"
+      },
+      "status": 200,
+      "response": [
+        {
+          "id": 3,
+          "listId": 2,
+          "title": "Send the report",
+          "owner": "Ana",
+          "dueDate": "2027-01-15",
+          "createdAt": "2026-12-14T18:41:46.222Z",
+          "completedAt": null,
+          "duplicateOf": null
+        },
+        {
+          "id": 17,
+          "listId": 2,
+          "title": "<img src=x onerror=alert(1)>",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-17T18:42:36.436Z",
+          "completedAt": null,
+          "duplicateOf": null
+        },
+        {
+          "id": 18,
+          "listId": 2,
+          "title": "<img src=x onerror=alert(1)>",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-17T18:42:36.437Z",
+          "completedAt": null,
+          "duplicateOf": 17
+        },
+        {
+          "id": 22,
+          "listId": 2,
+          "title": "Send the report",
+          "owner": "Sam",
+          "dueDate": "2027-02-01",
+          "createdAt": "2026-12-17T18:42:56.021Z",
+          "completedAt": null,
+          "duplicateOf": 3
+        }
+      ]
+    }
+  ],
+  "seededTaskId": 3,
+  "pass": true
+}

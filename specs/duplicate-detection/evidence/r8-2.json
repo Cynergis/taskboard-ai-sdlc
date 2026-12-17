@@ -1,0 +1,11 @@
+{
+  "criterion": "R8.2",
+  "afterFirstLink": [
+    "task-1"
+  ],
+  "afterSecondLink": [
+    "task-7"
+  ],
+  "expectedSecond": "task-7",
+  "pass": true
+}

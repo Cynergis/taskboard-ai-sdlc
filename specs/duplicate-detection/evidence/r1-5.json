@@ -1,0 +1,56 @@
+{
+  "criterion": "R1.5",
+  "setup": "open 'Send the report' owner Ana due 2027-01-15",
+  "steps": [
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/6/tasks",
+        "body": {
+          "title": "Send the report",
+          "owner": "Ana",
+          "dueDate": "2027-01-15"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 8,
+        "listId": 6,
+        "title": "Send the report",
+        "owner": "Ana",
+        "dueDate": "2027-01-15",
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/6/tasks",
+        "body": {
+          "title": "Send the report",
+          "owner": "Sam",
+          "dueDate": "2027-02-01"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 9,
+        "listId": 6,
+        "title": "Send the report",
+        "owner": "Sam",
+        "dueDate": "2027-02-01",
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": 8
+      }
+    }
+  ],
+  "checks": {
+    "flagged": true
+  },
+  "pass": true
+}
