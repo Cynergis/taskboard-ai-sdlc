@@ -13,6 +13,7 @@ export interface Task {
   dueDate: string | null;
   createdAt: string;
   completedAt: string | null;
+  duplicateOf: number | null;
 }
 
 export interface NewTask {
@@ -22,7 +23,20 @@ export interface NewTask {
 }
 
 const TASK_COLUMNS = `id, list_id AS listId, title, owner, due_date AS dueDate,
-  created_at AS createdAt, completed_at AS completedAt`;
+  created_at AS createdAt, completed_at AS completedAt,
+  CASE WHEN completed_at IS NULL THEN
+    (SELECT e.id FROM tasks e WHERE e.id = tasks.duplicate_of AND e.completed_at IS NULL)
+  END AS duplicateOf`;
+
+/** 30 days, exactly 720 hours. */
+export const DUPLICATE_WINDOW_MS = 720 * 60 * 60 * 1000;
+
+/** The form of a title used to compare it: trimmed, inner white space as one space,
+ *  lower case, and one Unicode encoding (NFC). It is normalised again after lower casing, because
+ *  some letters have a single-character form only in lower case, such as "j" with a caron. */
+export function titleKey(title: string): string {
+  return title.trim().replace(/\s+/g, " ").normalize("NFC").toLowerCase().normalize("NFC");
+}
 
 /** All reads and writes of lists and tasks. `now` is passed in so tests can control time. */
 export class TaskStore {
@@ -57,12 +71,36 @@ export class TaskStore {
   }
 
   createTask(listId: number, input: NewTask): Task {
+    const now = this.now();
+    const duplicateOf = this.findEarlier(listId, input.title, now);
     const { lastInsertRowid } = this.db
       .prepare(
-        "INSERT INTO tasks (list_id, title, owner, due_date, created_at) VALUES (?, ?, ?, ?, ?)",
+        `INSERT INTO tasks (list_id, title, owner, due_date, created_at, duplicate_of)
+         VALUES (?, ?, ?, ?, ?, ?)`,
       )
-      .run(listId, input.title, input.owner ?? null, input.dueDate ?? null, this.now().toISOString());
+      .run(
+        listId,
+        input.title,
+        input.owner ?? null,
+        input.dueDate ?? null,
+        now.toISOString(),
+        duplicateOf,
+      );
     return this.task(Number(lastInsertRowid))!;
+  }
+
+  /** The ID of the oldest open task in the list with the same title, created at most
+   *  30 days before `now`, or null. */
+  private findEarlier(listId: number, title: string, now: Date): number | null {
+    const cutoff = new Date(now.getTime() - DUPLICATE_WINDOW_MS).toISOString();
+    const candidates = this.db
+      .prepare(
+        `SELECT id, title FROM tasks WHERE list_id = ? AND completed_at IS NULL AND created_at >= ?
+         ORDER BY created_at, id`,
+      )
+      .all(listId, cutoff) as { id: number; title: string }[];
+    const key = titleKey(title);
+    return candidates.find((c) => titleKey(c.title) === key)?.id ?? null;
   }
 
   /** Completing a task twice keeps the first completion time. */

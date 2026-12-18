@@ -20,7 +20,15 @@ function element(tag, props = {}, ...children) {
   return node;
 }
 
-function renderTask(task) {
+function showTask(id) {
+  for (const row of taskList.querySelectorAll("li.highlight")) row.classList.remove("highlight");
+  const row = document.getElementById(`task-${id}`);
+  if (!row) return;
+  row.classList.add("highlight");
+  row.scrollIntoView({ block: "center" });
+}
+
+function renderTask(task, byId) {
   const details = [task.owner && `Owner: ${task.owner}`, task.dueDate && `Due: ${task.dueDate}`]
     .filter(Boolean)
     .join(" · ");
@@ -40,12 +48,22 @@ function renderTask(task) {
     }));
     item.append(button);
   }
+  const earlier = task.duplicateOf !== null ? byId.get(task.duplicateOf) : undefined;
+  if (earlier) {
+    const link = element("a", { href: `#task-${earlier.id}`, textContent: earlier.title });
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      showTask(earlier.id);
+    });
+    item.append(element("p", { className: "banner" }, "Possible duplicate of ", link));
+  }
   return item;
 }
 
 async function refresh() {
   const tasks = await api(`/api/lists/${listSelect.value}/tasks`);
-  taskList.replaceChildren(...tasks.map(renderTask));
+  const byId = new Map(tasks.map((t) => [t.id, t]));
+  taskList.replaceChildren(...tasks.map((t) => renderTask(t, byId)));
 }
 
 async function run(action) {

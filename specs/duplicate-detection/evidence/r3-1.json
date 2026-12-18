@@ -1,0 +1,52 @@
+{
+  "criterion": "R3.1",
+  "setup": "open 'Buy milk'; new one created 2592000000 ms later",
+  "steps": [
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/14/tasks",
+        "body": {
+          "title": "Buy milk"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 24,
+        "listId": 14,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    {
+      "clock": "2026-12-31T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/14/tasks",
+        "body": {
+          "title": "Buy milk"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 25,
+        "listId": 14,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-31T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": 24
+      }
+    }
+  ],
+  "checks": {
+    "flagged": true
+  },
+  "pass": true
+}

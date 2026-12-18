@@ -1,0 +1,39 @@
+{
+  "criterion": "R7.6",
+  "rows": [
+    {
+      "id": "task-3",
+      "title": "Send the report",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-17",
+      "title": "<img src=x onerror=alert(1)>",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-18",
+      "title": "<img src=x onerror=alert(1)>",
+      "banner": "Possible duplicate of <img src=x onerror=alert(1)>",
+      "bannerLinkText": "<img src=x onerror=alert(1)>",
+      "bannerLinkHref": "#task-17",
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    }
+  ],
+  "imgElementsOnPage": 0,
+  "alertCalled": false,
+  "dialogs": [],
+  "pass": true
+}

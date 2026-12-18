@@ -1,0 +1,156 @@
+{
+  "criterion": "R7.3",
+  "rows": [
+    {
+      "id": "task-1",
+      "title": "Buy milk",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-2",
+      "title": "Clean the gutters",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-4",
+      "title": "Water the plants",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-5",
+      "title": "Filler 1",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-6",
+      "title": "Filler 2",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-7",
+      "title": "Filler 3",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-8",
+      "title": "Filler 4",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-9",
+      "title": "Filler 5",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-10",
+      "title": "Filler 6",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-11",
+      "title": "Filler 7",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-12",
+      "title": "Filler 8",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-13",
+      "title": "Filler 9",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-14",
+      "title": "Filler 10",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-15",
+      "title": "Filler 11",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    },
+    {
+      "id": "task-16",
+      "title": "Filler 12",
+      "banner": null,
+      "bannerLinkText": null,
+      "bannerLinkHref": null,
+      "highlighted": false,
+      "background": "rgb(255, 255, 255)",
+      "outline": "none rgb(29, 35, 48)"
+    }
+  ],
+  "pass": true
+}

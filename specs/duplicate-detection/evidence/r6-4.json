@@ -1,0 +1,85 @@
+{
+  "criterion": "R6.4",
+  "setup": "list with another task 'Other' (id given as duplicateOf) but no 'Buy milk'",
+  "steps": [
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/29/tasks",
+        "body": {
+          "title": "Other"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 58,
+        "listId": 29,
+        "title": "Other",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/29/tasks",
+        "body": {
+          "title": "Buy milk",
+          "duplicateOf": 58
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 59,
+        "listId": 29,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "GET",
+        "path": "/api/lists/29/tasks"
+      },
+      "status": 200,
+      "response": [
+        {
+          "id": 58,
+          "listId": 29,
+          "title": "Other",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "completedAt": null,
+          "duplicateOf": null
+        },
+        {
+          "id": 59,
+          "listId": 29,
+          "title": "Buy milk",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "completedAt": null,
+          "duplicateOf": null
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "status201": true,
+    "nullOnCreate": true,
+    "nullInList": true
+  },
+  "pass": true
+}

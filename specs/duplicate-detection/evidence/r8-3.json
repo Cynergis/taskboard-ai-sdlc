@@ -1,0 +1,31 @@
+{
+  "criterion": "R8.3",
+  "highlightedRowIds": {
+    "add": {
+      "before": [
+        "task-1"
+      ],
+      "after": []
+    },
+    "complete": {
+      "before": [
+        "task-1"
+      ],
+      "after": []
+    },
+    "changeList": {
+      "before": [
+        "task-1"
+      ],
+      "afterOnWork": [],
+      "afterBackOnHome": []
+    },
+    "reload": {
+      "before": [
+        "task-1"
+      ],
+      "after": []
+    }
+  },
+  "pass": true
+}

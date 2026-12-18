@@ -1,0 +1,88 @@
+{
+  "criterion": "R9.2",
+  "clockOfNewVersion": "2026-12-01T10:00:00.000Z",
+  "oldDatabaseRowsBeforeOpening": {
+    "taskColumns": [
+      "id",
+      "list_id",
+      "title",
+      "owner",
+      "due_date",
+      "created_at",
+      "completed_at"
+    ],
+    "lists": [
+      {
+        "id": 1,
+        "name": "Home"
+      },
+      {
+        "id": 2,
+        "name": "Work"
+      }
+    ],
+    "tasks": [
+      {
+        "id": 1,
+        "list_id": 1,
+        "title": "Buy milk",
+        "owner": "Ana",
+        "due_date": null,
+        "created_at": "2026-11-26T10:00:00.000Z",
+        "completed_at": null
+      }
+    ]
+  },
+  "apiAfterNewVersionOpened": [
+    {
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/1/tasks",
+        "body": {
+          "title": "Buy milk"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 2,
+        "listId": 1,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": 1
+      }
+    },
+    {
+      "request": {
+        "method": "GET",
+        "path": "/api/lists/1/tasks"
+      },
+      "status": 200,
+      "response": [
+        {
+          "id": 1,
+          "listId": 1,
+          "title": "Buy milk",
+          "owner": "Ana",
+          "dueDate": null,
+          "createdAt": "2026-11-26T10:00:00.000Z",
+          "completedAt": null,
+          "duplicateOf": null
+        },
+        {
+          "id": 2,
+          "listId": 1,
+          "title": "Buy milk",
+          "owner": null,
+          "dueDate": null,
+          "createdAt": "2026-12-01T10:00:00.000Z",
+          "completedAt": null,
+          "duplicateOf": 1
+        }
+      ]
+    }
+  ],
+  "pass": true
+}

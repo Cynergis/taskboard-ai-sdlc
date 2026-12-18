@@ -1,0 +1,52 @@
+{
+  "criterion": "R2.2",
+  "setup": "open task \"Été à Paris\" (code points: c9 74 e9 20 e0 20 50 61 72 69 73); new title code points: c9 54 c9 20 c0 20 50 41 52 49 53",
+  "steps": [
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/8/tasks",
+        "body": {
+          "title": "Été à Paris"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 12,
+        "listId": 8,
+        "title": "Été à Paris",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    {
+      "clock": "2026-12-01T10:00:00.000Z",
+      "request": {
+        "method": "POST",
+        "path": "/api/lists/8/tasks",
+        "body": {
+          "title": "ÉTÉ À PARIS"
+        }
+      },
+      "status": 201,
+      "response": {
+        "id": 13,
+        "listId": 8,
+        "title": "ÉTÉ À PARIS",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-01T10:00:00.000Z",
+        "completedAt": null,
+        "duplicateOf": 12
+      }
+    }
+  ],
+  "checks": {
+    "flagged": true
+  },
+  "pass": true
+}

@@ -1,0 +1,25 @@
+{
+  "criterion": "R7.1",
+  "earlierRow": {
+    "id": "task-1",
+    "title": "Buy milk",
+    "banner": null,
+    "bannerLinkText": null,
+    "bannerLinkHref": null,
+    "highlighted": false,
+    "background": "rgb(255, 255, 255)",
+    "outline": "none rgb(29, 35, 48)"
+  },
+  "flaggedRow": {
+    "id": "task-19",
+    "title": "buy milk",
+    "banner": "Possible duplicate of Buy milk",
+    "bannerLinkText": "Buy milk",
+    "bannerLinkHref": "#task-1",
+    "highlighted": false,
+    "background": "rgb(255, 255, 255)",
+    "outline": "none rgb(29, 35, 48)"
+  },
+  "noReload": true,
+  "pass": true
+}
