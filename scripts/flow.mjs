@@ -9,7 +9,7 @@ export const CAP = 3;
 /** Paths a feature change may not touch. Changing one needs a chore/* branch of its own. */
 export const FORBIDDEN = [
   /^\.claude\//, /^\.github\//, /^\.mcp\.json$/, /^\.gate\//, /^CLAUDE\.md$/, /^REVIEW\.md$/,
-  /^scripts\/(flow|trace|gate-question|approve-test-plan|check-skips|ci-trace|ci-gate)\.mjs$/, /^tests\/controls\//,
+  /^scripts\/(flow|trace|gate-question|approve-test-plan|check-skips|ci-trace|ci-gate)\.mjs$/, /^scripts\/operate-/, /^tests\/controls\//,
   /^(eslint|vitest|playwright)\.config\./, /^tsconfig\.json$/,
 ];
 export const PRODUCT = /^(src|public|tests)\//;
