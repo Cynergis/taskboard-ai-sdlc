@@ -115,6 +115,7 @@ Rows are inserted with raw SQL and ISO times (`toISOString()` form). The file is
 | U39 | R9.2 | Old file: "Home" with one open "Buy milk" A created at `T0` | Open with the clock at `T0 + 1 day`; create "Buy milk" in "Home" | New task's `duplicateOf` is A's ID |
 | U40 | R9.2 | Old file: "Home" with one open "Buy milk" A created at `T0` | Open with the clock at `T0 + 720 h + 1 ms`; create "Buy milk" | `duplicateOf` is `null` (old rows obey the same window) |
 | U41 | R9.3 | Old file: "Home" with one open "Buy bread" A | Open, complete A, create "Buy milk"; close; open the file again; complete "Buy milk"; create "Buy eggs" | Every call succeeds; after the second open all three tasks are present with the right `completedAt`; opening twice raises no error (`duplicate_of` is added once) |
+| U42 | R9.3 | Old file: "Home" with one open "Buy bread" A. A second process has the file open and is part-way through the same upgrade: it has added `duplicate_of` inside a transaction it has not yet committed, and commits 300 ms later (added after review: two programs opening an old file at once) | `openDb(path)` in the test process while the second process still holds its transaction; then create "Buy milk" | `openDb` raises no error and returns after the second process has committed; "Buy milk" is created with `duplicateOf` `null`; the `tasks` table has exactly one `duplicate_of` column |
 
 ## API (`tests/api/duplicates.test.ts`)
 

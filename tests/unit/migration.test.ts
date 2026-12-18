@@ -1,3 +1,4 @@
+import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -185,4 +186,69 @@ describe("a database created before duplicate detection", () => {
     expect(all.find((t) => t.id === eggs.id)?.completedAt).toBeNull();
     second.close();
   });
+
+  it("R9.3 opens an old file while another process is part-way through the same upgrade", async () => {
+    addList(1, "Home");
+    addTask(1, 1, "Buy bread", iso(T0));
+    finishOld();
+
+    // A real second process: adds the column inside a transaction, says "ready",
+    // commits 300 ms later and says "committed <epoch ms>".
+    const childSource = `
+      const { DatabaseSync } = require("node:sqlite");
+      const db = new DatabaseSync(process.argv[1]);
+      db.exec("BEGIN IMMEDIATE");
+      db.exec("ALTER TABLE tasks ADD COLUMN duplicate_of INTEGER");
+      process.stdout.write("ready\\n");
+      setTimeout(() => {
+        const at = Date.now();
+        db.exec("COMMIT");
+        db.close();
+        process.stdout.write("committed " + at + "\\n");
+      }, 300);
+    `;
+    const child = spawn(process.execPath, ["-e", childSource, path], {
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let out = "";
+    let err = "";
+    child.stderr.on("data", (d) => {
+      err += String(d);
+    });
+    const exited = new Promise<number | null>((resolve) => child.on("close", resolve));
+    const ready = new Promise<void>((resolve, reject) => {
+      child.stdout.on("data", (d) => {
+        out += String(d);
+        if (out.includes("ready\n")) resolve();
+      });
+      child.on("close", () => reject(new Error(`child ended before it held its transaction: ${err}`)));
+    });
+
+    try {
+      await ready;
+      expect(out).not.toContain("committed");
+
+      const db = openDb(path);
+      const returnedAt = Date.now();
+      const store = new TaskStore(db, () => new Date(T0 + HOUR));
+      const milk = store.createTask(1, { title: "Buy milk" });
+      expect(milk.duplicateOf).toBeNull();
+      expect(store.tasks(1).find((t) => t.id === milk.id)?.duplicateOf).toBeNull();
+      expect(store.tasks(1)).toHaveLength(2);
+      db.close();
+
+      expect(await exited).toBe(0);
+      const match = /committed (\d+)/.exec(out);
+      expect(match, `child output: ${out} ${err}`).not.toBeNull();
+      // openDb returned only after the other process had committed.
+      expect(returnedAt).toBeGreaterThanOrEqual(Number(match?.[1]));
+
+      const check = new DatabaseSync(path);
+      const columns = check.prepare("PRAGMA table_info(tasks)").all() as { name: string }[];
+      check.close();
+      expect(columns.filter((c) => c.name === "duplicate_of")).toHaveLength(1);
+    } finally {
+      child.kill();
+    }
+  }, 20_000);
 });

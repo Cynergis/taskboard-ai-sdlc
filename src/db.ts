@@ -31,10 +31,25 @@ export function openDb(path = ":memory:"): Db {
   return db;
 }
 
-/** Adds the columns that later versions need. Safe to run on every open. */
+/** How long this connection waits for another process that is writing to the same file. */
+const BUSY_TIMEOUT_MS = 5000;
+
+/**
+ * Adds the columns that later versions need. Safe to run on every open, and when two
+ * processes open the same old file at once: the check and the change run under one write
+ * lock, so the second process waits and then finds the column already there.
+ */
 function migrate(db: Db): void {
-  const columns = db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[];
-  if (!columns.some((c) => c.name === "duplicate_of")) {
-    db.exec("ALTER TABLE tasks ADD COLUMN duplicate_of INTEGER REFERENCES tasks(id)");
+  db.exec(`PRAGMA busy_timeout = ${BUSY_TIMEOUT_MS}`);
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const columns = db.prepare("PRAGMA table_info(tasks)").all() as { name: string }[];
+    if (!columns.some((c) => c.name === "duplicate_of")) {
+      db.exec("ALTER TABLE tasks ADD COLUMN duplicate_of INTEGER REFERENCES tasks(id)");
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
   }
 }
