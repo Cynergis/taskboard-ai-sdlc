@@ -1,7 +1,7 @@
 /** PreToolUse: decides whether a file may be written (or, for the test writer, read). Code only, no model. */
 import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { branchOf, FORBIDDEN, isMerged, parseBranch, PRODUCT, planApproved } from "../../scripts/flow.mjs";
+import { branchOf, FORBIDDEN, isMerged, parseBranch, planApproval, PRODUCT } from "../../scripts/flow.mjs";
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const root = process.env.CLAUDE_PROJECT_DIR ?? input.cwd;
@@ -14,12 +14,17 @@ function answer(permissionDecision, permissionDecisionReason) {
 const deny = (why) => answer("deny", why);
 
 if (tool === "Bash") {
-  // Matches running the approval, or a common way to write its files. A shell can write a file in many other ways,
-  // so this stops an honest mistake, not a determined bypass. Naming the files in some text is fine.
-  const runs = /(^|[\n;&|(]\s*)(\w+=\S+\s+)*(npm (run|run-script)|node)\s[^\n;&|]*approve[-:]test-plan/;
-  const writes = /(>|(^|[\n;&|(]\s*)(tee|cp|mv|rm|touch|sed)\b)[^\n;&|]*(test-plan\.approved|\.gate\/)/;
-  if (runs.test(args.command ?? "") || writes.test(args.command ?? ""))
-    deny("The approval of the plan and the test plan, and the gate state, belong to a person. Ask them to run `npm run approve:test-plan` in their own terminal.");
+  // Matches submitting or dismissing a review, or a common way to write the gate state. A shell can do both in other
+  // ways, so this stops an honest mistake, not a determined bypass. GitHub itself refuses an author's own approval.
+  const command = (args.command ?? "").replace(/\\\n/g, " ");
+  const reviews = command.split(/[\n;&|(]/).some((part) => {
+    const [, call] = /^\s*(?:\w+=\S+\s+)*gh\s+(.*)$/s.exec(part) ?? [];
+    return call !== undefined && (/^pr\s+review\b/.test(call)
+      || (/^api\s/.test(call) && /\/(reviews|dismissals)\b/.test(call) && /(^|\s)(-X|--method|-f|-F|--field|--raw-field|--input)(\s|=|$)/.test(call)));
+  });
+  const writes = /(>|(^|[\n;&|(]\s*)(tee|cp|mv|rm|touch|sed)\b)[^\n;&|]*\.gate\//;
+  if (reviews) deny("A review on GitHub belongs to a person. Ask the reviewing engineer to approve the pull request on GitHub.");
+  if (writes.test(command)) deny("The gate state is not yours to change.");
   process.exit(0);
 }
 
@@ -35,7 +40,6 @@ if (["Read", "Grep", "Glob"].includes(tool)) {
 if (path.startsWith("..")) process.exit(0);
 
 const { kind, feature } = parseBranch(branchOf(root));
-if (/test-plan\.approved\.json$/i.test(path)) deny("Only a person can approve the plan and the test plan, with `npm run approve:test-plan`.");
 if (kind === "chore") process.exit(0);
 if (FORBIDDEN.some((f) => f.test(path)))
   deny(`${path} is a control file. A feature branch may not change it; use a chore/* branch with its own pull request.`);
@@ -44,8 +48,8 @@ if (PRODUCT.test(path)) {
   if (kind !== "feature") deny(`Product code changes only on a feature/<ID>-<name> branch. This branch is "${branchOf(root)}".`);
   if (!isMerged(root, `specs/${feature}/spec.md`))
     deny(`specs/${feature}/spec.md is not approved: it must be merged to main, and unchanged since, before any code is written.`);
-  if (!planApproved(root, feature))
-    deny(`specs/${feature}/plan.md and test-plan.md have no current approval. No test and no code before it. Ask a person to run \`npm run approve:test-plan\`.`);
+  const approval = planApproval(root, feature);
+  if (!approval.ok) deny(`No test and no code before the plan and the test plan are approved on GitHub. ${approval.reason}.`);
 }
 
 if (agent === "test-writer" && !path.startsWith("tests/")) deny("The test writer may write only under tests/.");

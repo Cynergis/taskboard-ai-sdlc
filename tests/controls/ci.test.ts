@@ -1,15 +1,16 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { fakeGitHub } from "./github.js";
 
 const SCRIPT = resolve(import.meta.dirname, "../../scripts/ci-trace.mjs");
 const SPEC = "### R1: Flag\n- **R1.1** Given a, when b, then c.\n";
 const PLAN = "| R1.1 | src/a.ts | tests/unit/a.test.ts |\n";
 
 let root: string;
+let github: ReturnType<typeof fakeGitHub>;
 const git = (...args: string[]) => execFileSync("git", args, { cwd: root, stdio: "pipe" });
 const put = (path: string, text: string) => {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -17,27 +18,27 @@ const put = (path: string, text: string) => {
 };
 const commit = () => {
   git("add", "-A");
-  git("commit", "-qm", "x");
+  git("commit", "-qm", "x", "--allow-empty");
 };
 /** What CI answers for the pull request of this branch: "" when it passes, its problems otherwise. */
 function ci(draft: boolean) {
   const run = spawnSync("node", [SCRIPT], {
     cwd: root,
     encoding: "utf8",
-    env: { ...process.env, GITHUB_HEAD_REF: "", PR_DRAFT: String(draft) },
+    env: { ...process.env, GITHUB_HEAD_REF: "", PR_DRAFT: String(draft), PATH: `${github.dir}:${process.env.PATH}` },
   });
   expect(run.status === 0).toBe(run.stderr === "");
   return run.stderr;
 }
+/** The work so far is committed, as for a push, and a person who is not the author approves it on GitHub. */
 function approvePlan() {
-  const sha256 = createHash("sha256")
-    .update(["plan.md", "test-plan.md"].map((name) => readFileSync(join(root, "specs/f", name), "utf8")).join("\0"))
-    .digest("hex");
-  put("specs/f/test-plan.approved.json", JSON.stringify({ sha256 }));
+  commit();
+  github.reviews([github.review(git("rev-parse", "HEAD").toString().trim())]);
 }
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "controls-ci-"));
+  github = fakeGitHub();
   git("init", "-qb", "main");
   git("config", "user.email", "t@example.com");
   git("config", "user.name", "T");
@@ -57,11 +58,11 @@ describe("traceability in CI, for the one pull request of a feature", () => {
 
   it("refuses product files without a current approval of the plan and the test plan", () => {
     put("tests/unit/a.test.ts", 'it("R1.1 flags", () => {});\n');
-    expect(ci(true)).toContain("no current approval");
+    expect(ci(true)).toContain("without a current approval");
     approvePlan();
     expect(ci(true)).toBe("");
     put("specs/f/test-plan.md", "other cases");
-    expect(ci(true)).toContain("no current approval");
+    expect(ci(true)).toContain("without a current approval");
   });
 
   it("refuses product files when the spec is no longer the one merged to main", () => {

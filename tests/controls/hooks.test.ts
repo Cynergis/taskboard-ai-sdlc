@@ -1,9 +1,9 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { fakeGitHub } from "./github.js";
 
 const HOOKS = resolve(import.meta.dirname, "../../.claude/hooks");
 const SPEC = "### R1: Flag\n- **R1.1** Given a, when b, then c.\n";
@@ -11,6 +11,7 @@ const PLAN = "| R1.1 | src/a.ts | tests/unit/a.test.ts |\n";
 const TEST = 'it("R1.1 flags", () => {\n  const row = page.getByText("old");\n  expect(row).toBe(1);\n});\n';
 
 let root: string;
+let github: ReturnType<typeof fakeGitHub>;
 const git = (...args: string[]) => execFileSync("git", args, { cwd: root, stdio: "pipe" });
 const put = (path: string, text: string) => {
   mkdirSync(dirname(join(root, path)), { recursive: true });
@@ -18,15 +19,16 @@ const put = (path: string, text: string) => {
 };
 const commit = () => {
   git("add", "-A");
-  git("commit", "-qm", "x");
+  git("commit", "-qm", "x", "--allow-empty");
 };
+const head = () => git("rev-parse", "HEAD").toString().trim();
 
 function hook(name: string, input: object) {
   const run = spawnSync("node", [join(HOOKS, name)], {
     cwd: root,
     input: JSON.stringify({ cwd: root, ...input }),
     encoding: "utf8",
-    env: { ...process.env, CLAUDE_PROJECT_DIR: root, GITHUB_HEAD_REF: "", PATH: `${root}/bin:${process.env.PATH}` },
+    env: { ...process.env, CLAUDE_PROJECT_DIR: root, GITHUB_HEAD_REF: "", PATH: `${github.dir}:${root}/bin:${process.env.PATH}` },
   });
   expect(run.stderr).toBe("");
   expect(run.status).toBe(0);
@@ -48,12 +50,10 @@ function fakeModel(result: string) {
 const modelCalls = () =>
   existsSync(join(root, "bin/calls")) ? readFileSync(join(root, "bin/calls"), "utf8").trim().split("\n").length : 0;
 
-/** A person approves the plan and the test plan together, as they stand. */
+/** The work so far is committed, as for a push, and a person who is not the author approves it on GitHub. */
 function approvePlan() {
-  const sha256 = createHash("sha256")
-    .update(["plan.md", "test-plan.md"].map((name) => readFileSync(join(root, "specs/f", name), "utf8")).join("\0"))
-    .digest("hex");
-  put("specs/f/test-plan.approved.json", JSON.stringify({ sha256 }));
+  commit();
+  github.reviews([github.review(head())]);
 }
 /** The spec is merged, and the feature's one branch is open, with its plan and its test plan written. */
 function startFeature() {
@@ -70,6 +70,7 @@ function startBuild() {
 
 beforeEach(() => {
   root = mkdtempSync(join(tmpdir(), "controls-"));
+  github = fakeGitHub();
   git("init", "-qb", "main");
   git("config", "user.email", "t@example.com");
   git("config", "user.name", "T");
@@ -102,11 +103,9 @@ describe("edit guard", () => {
     put(`${dir}/plan.md`, PLAN);
     put(`${dir}/test-plan.md`, "cases");
     expect(write("public/a.js")).toBe("deny");
-    const sha256 = createHash("sha256").update(`${PLAN}\0cases`).digest("hex");
-    put(`${dir}/test-plan.approved.json`, JSON.stringify({ sha256 }));
+    approvePlan();
     expect(write("public/a.js")).toBe("pass");
     expect(write("src/a.ts")).toBe("pass");
-    expect(write(`${dir}/test-plan.approved.JSON`)).toBe("deny");
   });
 
   it("blocks product code until the spec is merged, then allows it", () => {
@@ -115,8 +114,6 @@ describe("edit guard", () => {
     put("specs/f/plan.md", PLAN);
     put("specs/f/test-plan.md", "cases");
     approvePlan();
-    expect(write("src/a.ts")).toBe("deny");
-    commit();
     expect(write("src/a.ts")).toBe("deny");
     git("branch", "-f", "main", "HEAD");
     expect(write("src/a.ts")).toBe("pass");
@@ -152,13 +149,80 @@ describe("edit guard", () => {
     expect(write("src/a.ts")).toBe("deny");
   });
 
-  it("does not take one of the two files alone for an approved plan", () => {
-    put("specs/f/spec.md", SPEC);
+  it("takes only an approval by a person who is not the author and belongs to the repository", () => {
+    startFeature();
     commit();
-    git("switch", "-qc", "feature/f");
-    put("specs/f/test-plan.md", "cases");
-    put("specs/f/test-plan.approved.json", JSON.stringify({ sha256: createHash("sha256").update("cases").digest("hex") }));
+    github.reviews([github.review(head(), "APPROVED", "author")]);
     expect(write("src/a.ts")).toBe("deny");
+    github.reviews([github.review(head(), "APPROVED", "passer-by", "NONE")]);
+    expect(write("src/a.ts")).toBe("deny");
+    github.reviews([github.review(head(), "COMMENTED")]);
+    expect(write("src/a.ts")).toBe("deny");
+    github.reviews([github.review(head())]);
+    expect(write("src/a.ts")).toBe("pass");
+  });
+
+  it("takes a reviewer's last word: changes requested after an approval is not an approval", () => {
+    startFeature();
+    commit();
+    github.reviews([github.review(head()), github.review(head(), "CHANGES_REQUESTED")]);
+    expect(write("src/a.ts")).toBe("deny");
+    github.reviews([github.review(head(), "CHANGES_REQUESTED"), github.review(head()), github.review(head(), "COMMENTED")]);
+    expect(write("src/a.ts")).toBe("pass");
+  });
+
+  it("keeps the plan approved when changes to the code are requested on a pull request that is ready for review", () => {
+    startFeature();
+    commit();
+    github.reviews([github.review(head()), github.review(head(), "CHANGES_REQUESTED")]);
+    expect(write("src/a.ts")).toBe("deny");
+    github.pr("OPEN", false);
+    expect(write("src/a.ts")).toBe("pass");
+  });
+
+  it("takes no approval from a pull request that is closed or merged", () => {
+    startBuild();
+    expect(write("src/a.ts")).toBe("pass");
+    github.pr("CLOSED", true);
+    expect(write("src/a.ts")).toBe("deny");
+    github.pr("MERGED", false);
+    expect(write("src/a.ts")).toBe("deny");
+  });
+
+  it("says so when the approved commit is not in this checkout", () => {
+    startFeature();
+    commit();
+    github.reviews([github.review("0123456789abcdef0123456789abcdef01234567")]);
+    expect(write("src/a.ts")).toBe("deny");
+    put("src/a.ts", "x");
+    expect(stop().reason).toContain("is not in this checkout");
+  });
+
+  it("keeps an approval that a push of code dismissed, and not one that a person took back", () => {
+    startFeature();
+    commit();
+    const review = github.review(head(), "DISMISSED");
+    github.reviews([review]);
+    expect(write("src/a.ts")).toBe("deny");
+    github.timeline([github.dismissal(review, false)]);
+    expect(write("src/a.ts")).toBe("deny");
+    github.timeline([github.dismissal(review, true)]);
+    expect(write("src/a.ts")).toBe("pass");
+    put("src/a.ts", "x");
+    commit();
+    expect(write("src/b.ts")).toBe("pass");
+    put("specs/f/plan.md", `${PLAN}more\n`);
+    expect(write("src/b.ts")).toBe("deny");
+  });
+
+  it("takes nothing as approved when GitHub gives no answer", () => {
+    startBuild();
+    expect(write("src/a.ts")).toBe("pass");
+    github.down(true);
+    expect(write("src/a.ts")).toBe("deny");
+    expect(write("specs/f/critique.md")).toBe("pass");
+    put("src/a.ts", "x");
+    expect(stop().reason).toContain("GitHub gave no answer");
   });
 
   it("watches the Playwright generator, which writes tests through a tool of its own", () => {
@@ -172,14 +236,19 @@ describe("edit guard", () => {
     expect(use(tool, { fileName: "tests/unit/old.test.ts", code: "" })).toBe("ask");
   });
 
-  it("blocks Claude from approving the plan and the test plan, but not from naming the command", () => {
+  it("blocks Claude from reviewing on GitHub and from the gate state, but not from reading reviews", () => {
     startBuild();
-    expect(write("specs/f/test-plan.approved.json")).toBe("deny");
-    expect(use("Bash", { command: "npm run approve:test-plan" })).toBe("deny");
-    expect(use("Bash", { command: "cd x && node scripts/approve-test-plan.mjs" })).toBe("deny");
-    expect(use("Bash", { command: "echo '{}' > specs/f/test-plan.approved.json" })).toBe("deny");
+    expect(use("Bash", { command: "gh pr review 9 --approve" })).toBe("deny");
+    expect(use("Bash", { command: "cd x && GH_TOKEN=y gh pr review --approve" })).toBe("deny");
+    expect(use("Bash", { command: "gh api repos/o/r/pulls/9/reviews -f event=APPROVE" })).toBe("deny");
+    expect(use("Bash", { command: "gh api repos/o/r/pulls/9/reviews/1/dismissals --method PUT -f message=x" })).toBe("deny");
+    expect(use("Bash", { command: "gh api repos/o/r/pulls/9/reviews \\\n  -f event=APPROVE" })).toBe("deny");
+    expect(use("Bash", { command: "gh api --method POST -f event=APPROVE repos/o/r/pulls/9/reviews" })).toBe("deny");
     expect(use("Bash", { command: "rm -rf .gate/state.json" })).toBe("deny");
-    expect(use("Bash", { command: "grep -r approve:test-plan docs" })).toBe("pass");
+    expect(use("Bash", { command: "gh api repos/o/r/pulls/9/reviews" })).toBe("pass");
+    expect(use("Bash", { command: "gh api --paginate --slurp repos/o/r/pulls/9/reviews" })).toBe("pass");
+    expect(use("Bash", { command: 'git commit -m "explain gh pr review"' })).toBe("pass");
+    expect(use("Bash", { command: "gh pr view 9 --json reviews" })).toBe("pass");
     expect(use("Bash", { command: "npm test" })).toBe("pass");
   });
 
@@ -262,14 +331,14 @@ describe("stop gate", () => {
     expect(stop()).toEqual({});
   });
 
-  it("blocks product files that reached a feature branch before the approval, or outside one", () => {
+  it("blocks product files that reached a feature branch without a current approval, or outside one", () => {
     startFeature();
     put("src/a.ts", "x");
-    expect(stop().reason).toContain("before a person approved");
+    expect(stop().reason).toContain("without a current approval");
     approvePlan();
     expect(stop()).toEqual({});
     put("specs/f/plan.md", `${PLAN}more\n`);
-    expect(stop().reason).toContain("before a person approved");
+    expect(stop().reason).toContain("without a current approval");
     git("switch", "-qc", "build/f");
     expect(stop().reason).toContain("outside a feature/* branch");
   });

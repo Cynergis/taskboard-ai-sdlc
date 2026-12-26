@@ -9,6 +9,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # pull-requests: read lets the traceability step ask whether the plan and the test plan were approved.
+    permissions: { contents: read, pull-requests: read }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0, persist-credentials: false }
@@ -22,7 +24,10 @@ jobs:
       - name: Traceability
         if: github.event_name == 'pull_request'
         run: node scripts/ci-trace.mjs
-        env: { PR_DRAFT: "${{ github.event.pull_request.draft }}" }
+        env:
+          PR_DRAFT: "${{ github.event.pull_request.draft }}"
+          GH_TOKEN: "${{ github.token }}"
+          GH_REPO: "${{ github.repository }}"
       - uses: actions/upload-artifact@v7
         if: failure()
         with: { name: browser-traces, path: test-results }

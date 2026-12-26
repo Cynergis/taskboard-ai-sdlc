@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { branchOf, CAP, changedFiles, FORBIDDEN, isMerged, parseBranch, planApproved, PRODUCT, sha } from "../../scripts/flow.mjs";
+import { branchOf, CAP, changedFiles, FORBIDDEN, isMerged, parseBranch, planApproval, PRODUCT, sha } from "../../scripts/flow.mjs";
 import { ask } from "../../scripts/gate-question.mjs";
 import { trace } from "../../scripts/trace.mjs";
 
@@ -56,8 +56,9 @@ if (kind !== "chore") {
   if (kind !== "feature" && product.length) finish(`Product files changed outside a feature/* branch: ${product.join(", ")}. Undo these changes.`, "forbidden path");
   if (kind === "feature" && product.length && !isMerged(root, `specs/${feature}/spec.md`))
     finish(`specs/${feature}/spec.md is not the one merged to main, and product files changed. Undo the change to the spec: a new spec goes through spec/<feature> first.`, "spec");
-  if (kind === "feature" && product.length && !planApproved(root, feature))
-    finish(`Product files changed before a person approved the plan and the test plan as they stand: ${product.join(", ")}. Undo these changes, or ask for the approval again.`, "plan approval");
+  const approval = kind === "feature" && product.length ? planApproval(root, feature) : { ok: true };
+  if (!approval.ok)
+    finish(`Product files changed without a current approval of the plan and the test plan: ${product.join(", ")}. ${approval.reason}. Undo these changes, or ask the reviewing engineer to approve again on GitHub.`, "plan approval");
 }
 
 if (kind === "spec" && has("spec.md")) {
