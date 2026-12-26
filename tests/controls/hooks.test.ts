@@ -7,7 +7,7 @@ import { fakeGitHub } from "./github.js";
 
 const HOOKS = resolve(import.meta.dirname, "../../.claude/hooks");
 const SPEC = "### R1: Flag\n- **R1.1** Given a, when b, then c.\n";
-const PLAN = "| R1.1 | src/a.ts | tests/unit/a.test.ts |\n";
+const PLAN = "### T1: Flag\n| R1.1 | src/a.ts | tests/unit/a.test.ts |\n";
 const TEST = 'it("R1.1 flags", () => {\n  const row = page.getByText("old");\n  expect(row).toBe(1);\n});\n';
 
 let root: string;
@@ -17,9 +17,9 @@ const put = (path: string, text: string) => {
   mkdirSync(dirname(join(root, path)), { recursive: true });
   writeFileSync(join(root, path), text);
 };
-const commit = () => {
+const commit = (subject = "T1 flag") => {
   git("add", "-A");
-  git("commit", "-qm", "x", "--allow-empty");
+  git("commit", "-qm", subject, "--allow-empty");
 };
 const head = () => git("rev-parse", "HEAD").toString().trim();
 
@@ -334,6 +334,7 @@ describe("stop gate", () => {
   it("blocks product files that reached a feature branch without a current approval, or outside one", () => {
     startFeature();
     put("src/a.ts", "x");
+    put("tests/unit/a.test.ts", TEST);
     expect(stop().reason).toContain("without a current approval");
     approvePlan();
     expect(stop()).toEqual({});
@@ -346,6 +347,7 @@ describe("stop gate", () => {
   it("blocks a build whose spec is no longer the one merged to main", () => {
     startBuild();
     put("src/a.ts", "x");
+    put("tests/unit/a.test.ts", TEST);
     expect(stop()).toEqual({});
     put("specs/f/spec.md", "### R1: Flag\n- **R1.1** Given a, when b, then anything.\n");
     expect(stop().reason).toContain("spec.md is not the one merged to main");
@@ -354,6 +356,7 @@ describe("stop gate", () => {
   it("blocks a build while checks fail, and one that changed a control file through the shell", () => {
     startBuild();
     put("src/a.ts", "x");
+    put("tests/unit/a.test.ts", TEST);
     expect(stop()).toEqual({});
     put("package.json", JSON.stringify({ scripts: { "test:all": "echo boom; exit 1" } }));
     expect(stop().reason).toContain("boom");
@@ -367,13 +370,20 @@ describe("stop gate", () => {
     expect(stop()).toMatchObject({ decision: "block", reason: expect.stringContaining("crashed") });
   });
 
-  it("wants a passing row and a real evidence file for each criterion", () => {
+  it("wants a passing row and evidence taken on the current code for each criterion", () => {
     startBuild();
     put("src/a.ts", "x");
+    put("tests/unit/a.test.ts", TEST);
+    commit();
     put("specs/f/verification.md", "| R1.1 | PASS | evidence/a.json | seen |\n");
     expect(stop().reason).toContain("does not exist");
     put("specs/f/evidence/a.json", "{}");
+    expect(stop().reason).toContain("does not record the commit");
+    put("specs/f/evidence/a.json", JSON.stringify({ commit: head() }));
     expect(stop()).toEqual({});
+    put("src/a.ts", "y");
+    expect(stop().reason).toContain("is older than the code");
+    put("src/a.ts", "x");
     put("specs/f/verification.md", "| R1.1 | FAIL | evidence/a.json | broken |\n");
     expect(stop().reason).toContain("R1.1 is FAIL");
   });

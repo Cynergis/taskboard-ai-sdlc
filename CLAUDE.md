@@ -15,6 +15,10 @@ Control files change only on `chore/<name>`.
 
 - `spec.md`: requirements as `### R1: ...`, acceptance criteria as `- **R1.1** Given ..., when ..., then ...`.
 - `plan.md`: every criterion ID mapped to files and tests. `test-plan.md`: the cases, by level. Both are written in Plan.
+- `plan.md` cuts the feature into tasks, `### T1: ...`, each naming the criteria it covers. One task is one commit,
+  and its subject starts with the task: `T1 ...`. A later correction: `T1 fix ...`. A healer's repair: `Repair ...`.
+- A changed file that the plan does not name is a deviation: write it, with the reason, in `deviations.md` and in
+  the commit. A new file that the plan does not name goes back to the plan.
 - `critique.md`: the critic's report, unedited.
 - A person who is not the author approves the plan and the test plan together, with one approving review on the
   open draft pull request. Never approve, dismiss or request a review yourself. No test and no code before that. A push of

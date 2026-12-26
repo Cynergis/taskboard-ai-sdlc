@@ -17,7 +17,7 @@ export const PRODUCT = /^(src|public|tests)\//;
 export function git(root, ...args) {
   return execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 }
-const tryGit = (root, ...args) => {
+export const tryGit = (root, ...args) => {
   try { return git(root, ...args); } catch { return null; }
 };
 
@@ -47,9 +47,14 @@ export function isMerged(root, path) {
 }
 
 /** Files changed since the branch left the approved branch, uncommitted work included. */
+/** Where this branch left the approved branch. */
+export function baseOf(root) {
+  return tryGit(root, "merge-base", approvedRef(root) ?? "HEAD", "HEAD")?.trim();
+}
+
 export function changedFiles(root) {
-  const base = tryGit(root, "merge-base", approvedRef(root) ?? "HEAD", "HEAD")?.trim();
-  const tracked = base ? tryGit(root, "diff", "--name-only", base) ?? "" : "";
+  const base = baseOf(root);
+  const tracked = base ? tryGit(root, "diff", "--no-renames", "--name-only", base) ?? "" : "";
   const fresh = tryGit(root, "ls-files", "--others", "--exclude-standard") ?? "";
   return [...new Set(`${tracked}\n${fresh}`.split("\n").filter(Boolean))];
 }
@@ -110,4 +115,15 @@ export function testFiles(root, dir = "tests") {
   return readdirSync(join(root, dir), { recursive: true })
     .map((f) => join(dir, f))
     .filter((f) => /\.(test|spec)\.ts$/.test(f) && !f.startsWith(join("tests", "controls")));
+}
+
+/** Everything a test checks, with locators and layout left out: the matcher calls, and any skip. */
+export function assertions(source) {
+  const found = [];
+  for (const m of source.matchAll(/\.(?:not\.)?to[A-Z]\w*\(|\b(?:test|it|describe)(?:\.\w+)*\.(?:skip|fixme|only|fail|todo)\b|\bassert\w*(?:\.\w+)?\(/g)) {
+    let end = m.index + m[0].length;
+    if (m[0].endsWith("(")) for (let depth = 1; depth && end < source.length; end++) depth += { "(": 1, ")": -1 }[source[end]] ?? 0;
+    found.push(source.slice(m.index, end).replace(/\s+/g, " "));
+  }
+  return found.join("\n");
 }
