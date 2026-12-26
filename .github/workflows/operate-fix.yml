@@ -40,8 +40,9 @@ jobs:
         bump: ${{ fromJSON(needs.plan.outputs.bumps) }}
     env:
       NAME: ${{ matrix.bump.name }}
-      OUT: ${{ runner.temp }}/bump
     steps:
+      # The runner's folder is known only inside a step, so it cannot be set in the job's env above.
+      - run: echo "OUT=$RUNNER_TEMP/bump" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
       - uses: actions/setup-node@v7
@@ -93,8 +94,8 @@ jobs:
       LATEST: ${{ matrix.bump.latest }}
       BRANCH: ${{ matrix.bump.branch }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-      IN: ${{ runner.temp }}/bump
     steps:
+      - run: echo "IN=$RUNNER_TEMP/bump" >> "$GITHUB_ENV"
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with: { name: "bump-${{ strategy.job-index }}", path: "${{ runner.temp }}/bump" }
