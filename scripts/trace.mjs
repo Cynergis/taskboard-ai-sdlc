@@ -1,7 +1,7 @@
 /**
  * Traceability: follows each requirement from the spec to the plan, its tasks, the commits, the tests and the evidence.
  * Usage: node scripts/trace.mjs <feature> <spec|plan|tests|full>
- * Limits: a file counts as named when its path appears in plan.md. A change made by hand while merging main is not
+ * A file counts as named when its path appears in a task of plan.md, not anywhere in it. Limits: a change made by hand while merging main is not
  * seen. A repair is compared by what its tests assert, not by what they assert it on.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -36,6 +36,8 @@ export function trace(root, feature, level) {
   // The plan cuts the feature into tasks, '### T1: ...', and one task is one commit.
   const sections = plan ? plan.split(/^(?=#{1,3} )/m).filter((s) => /^### T\d+\b/.test(s)) : [];
   const tasks = sections.map((s) => /^### (T\d+)/.exec(s)[1]);
+  // A file is named when a task names it. A mention elsewhere, such as "no change to ...", plans nothing.
+  const named = sections.join("\n");
   if (depth >= 1) {
     if (!plan) problems.push("plan.md is missing");
     else {
@@ -46,11 +48,11 @@ export function trace(root, feature, level) {
     }
   }
 
-  if (depth >= 2 && plan) problems.push(...build(root, feature, plan, tasks, read("deviations.md") ?? "", depth >= 3));
+  if (depth >= 2 && plan) problems.push(...build(root, feature, named, tasks, read("deviations.md") ?? "", depth >= 3));
 
-  // Only the test files that the plan names count: another feature's test with the same ID proves nothing here.
+  // Only the test files that a task of the plan names count: another feature's test with the same ID proves nothing here.
   const titles = depth >= 2
-    ? testFiles(root).filter((file) => !plan || plan.includes(file)).flatMap((file) =>
+    ? testFiles(root).filter((file) => !plan || named.includes(file)).flatMap((file) =>
         [...readFileSync(join(root, file), "utf8").matchAll(/\b(?:test|it|describe)(?:\.each\([\s\S]*?\))?\(\s*(["'`])([\s\S]*?)\1/g)]
           .map((m) => ({ file, title: m[2] })))
     : [];
@@ -79,12 +81,13 @@ export function trace(root, feature, level) {
 }
 
 /** What Build must leave behind: each change belongs to a task or is a repair, and nothing strays from the plan unsaid. */
-function build(root, feature, plan, tasks, deviations, finished) {
+function build(root, feature, named, tasks, deviations, finished) {
   const problems = [];
   const base = baseOf(root);
-  for (const f of changedFiles(root).filter((f) => PRODUCT.test(f) && !plan.includes(f))) {
-    if (tryGit(root, "cat-file", "-e", `${base}:${f}`) == null) problems.push(`${f} is a new file that plan.md does not name. That is not a small deviation: go back to the plan and its approval`);
-    else if (!deviations.includes(f)) problems.push(`${f} changed and plan.md does not name it. Write the file and the reason in specs/${feature}/deviations.md, and in the commit`);
+  // Every changed file counts, not only product code: the feature's own folder under specs/ is the one exception.
+  for (const f of changedFiles(root).filter((f) => !f.startsWith(`specs/${feature}/`) && !named.includes(f))) {
+    if (tryGit(root, "cat-file", "-e", `${base}:${f}`) == null) problems.push(`${f} is a new file that no task of plan.md names. That is not a small deviation: go back to the plan and its approval`);
+    else if (!deviations.includes(f)) problems.push(`${f} changed and no task of plan.md names it. Write the file and the reason in specs/${feature}/deviations.md, and in the commit`);
   }
   const log = tryGit(root, "log", "--no-merges", "--no-renames", "--format=%x00%H%x09%s", "--name-status", `${base}..HEAD`) ?? "";
   const done = new Set();

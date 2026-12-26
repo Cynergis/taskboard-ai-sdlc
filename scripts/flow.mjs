@@ -73,7 +73,7 @@ const MAY_APPROVE = ["OWNER", "MEMBER", "COLLABORATOR"];
  * Whether a person approved the plan and the test plan as they stand now. The approval is a review on the feature's
  * pull request, by someone who is not its author. It holds while both files are the ones of the reviewed commit.
  * GitHub dismisses an approval at each new push: that does not cancel it here, an edit to either file does.
- * Returns { ok, reason }. When GitHub does not answer, the answer is no.
+ * Returns { ok, reason }, and merged: true when the pull request is merged. When GitHub does not answer, the answer is no.
  * Limits: a pull request from a fork is not found, so it is never approved. "May write" is read from the reviewer's
  * association with the repository; the ruleset on main checks real write access before anything merges.
  */
@@ -91,6 +91,7 @@ export function planApproval(root, feature) {
     const said = String(error.stderr || error.message).trim().split("\n")[0];
     return no(`GitHub gave no answer about this branch's pull request, so nothing is taken as approved (${said}). Push the branch, open its draft pull request, and check that gh is signed in.`);
   }
+  if (pr.state === "MERGED") return { ok: false, merged: true, reason: `Pull request ${pr.number} is merged, so this branch is finished and its work is on main. Switch to main, and start the next change from there` };
   if (pr.state !== "OPEN") return no(`Pull request ${pr.number} is ${String(pr.state).toLowerCase()}, so its approvals no longer count. Open a new draft pull request for this branch`);
   // While the pull request is a draft, each reviewer's last word counts: an approval followed by a request for changes
   // is not an approval. Once it is ready for review, a request for changes is about the code, and the plan stays approved.

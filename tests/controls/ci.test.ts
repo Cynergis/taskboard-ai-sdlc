@@ -170,12 +170,33 @@ describe("what Build and Verify must leave behind", () => {
     git("merge", "-q", "main");
     built();
     put("src/old.ts", "y");
-    expect(ci(true)).toContain("src/old.ts changed and plan.md does not name it");
+    expect(ci(true)).toContain("src/old.ts changed and no task of plan.md names it");
     put("specs/f/deviations.md", "- src/old.ts: its export is needed by src/a.ts\n");
     commit("T1 fix: use the old export");
     expect(ci(true)).toBe("");
     put("src/new.ts", "x");
-    expect(ci(true)).toContain("src/new.ts is a new file that plan.md does not name");
+    expect(ci(true)).toContain("src/new.ts is a new file that no task of plan.md names");
+  });
+
+  it("does not take a file as named when the plan mentions it outside its tasks", () => {
+    git("switch", "-q", "main");
+    put("src/old.ts", "x");
+    commit("before");
+    git("switch", "-q", "feature/f");
+    git("merge", "-q", "main");
+    put("specs/f/plan.md", `${PLAN}## Notes\nNo change to src/old.ts.\n`);
+    built();
+    expect(ci(true)).toBe("");
+    put("src/old.ts", "y");
+    expect(ci(true)).toContain("src/old.ts changed and no task of plan.md names it");
+  });
+
+  it("checks a changed file outside the product code too, and leaves the feature's own folder alone", () => {
+    built();
+    put("specs/f/critique.md", "No findings");
+    expect(ci(true)).toBe("");
+    put("docs/run.md", "a log");
+    expect(ci(true)).toContain("docs/run.md is a new file that no task of plan.md names");
   });
 
   it("lets a repair change how a browser test finds an element, and nothing that it checks", () => {

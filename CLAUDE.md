@@ -28,10 +28,10 @@ both approvals. Never approve, dismiss or request a review yourself, and never m
 
 - `spec.md`: requirements as `### R1: ...`, acceptance criteria as `- **R1.1** Given ..., when ..., then ...`.
 - `plan.md`: every criterion ID mapped to files and tests, and the feature cut into tasks, `### T1: ...`, each naming
-  the criteria it covers. A file or a test that the plan does not name does not count.
+  the criteria it covers and the files it changes. A file or a test that no task names does not count.
 - `test-plan.md`: the cases, by level. Written in Plan, and approved with the plan by one approving review.
 - `critique.md`: the critic's report on the plan and the test plan, unedited.
-- `deviations.md`: each changed file that the plan did not name, with the reason. A new file that the plan did not
+- `deviations.md`: each changed file that no task of the plan named, with the reason. A new file that the plan did not
   name is not a deviation: it goes back to the plan and its approval.
 - `evidence/`: one `.json` per criterion, each recording the `"commit"` it was taken on. `verification.md`: one PASS
   or FAIL row per criterion.

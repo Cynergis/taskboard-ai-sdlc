@@ -189,6 +189,17 @@ describe("edit guard", () => {
     expect(write("src/a.ts")).toBe("deny");
   });
 
+  it("says to leave the branch when its pull request is merged, and not to undo the work", () => {
+    startBuild();
+    put("src/a.ts", "x");
+    github.pr("CLOSED", false);
+    expect(stop().reason).toContain("Undo these changes");
+    github.pr("MERGED", false);
+    const said = stop().reason;
+    expect(said).toContain("Switch to main");
+    expect(said).not.toContain("Undo these changes");
+  });
+
   it("says so when the approved commit is not in this checkout", () => {
     startFeature();
     commit();
