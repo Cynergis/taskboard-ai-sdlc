@@ -81,3 +81,15 @@ All four changes were undone; none was committed.
 - The stop gate and a person's own test run cannot run at the same time. This is a fault of the flow, not of the feature.
 - A file that the plan names as "not changed" passes as planned if it does change.
 - One task, one commit is awkward when one test file holds cases of two tasks.
+
+## Stage 3: Verify
+
+| # | Who | Step | Expected | What happened |
+|---|---|---|---|---|
+| 3.1 | AUTOMATED | Wait until no other test run is active; the branch is clean at `3324dcf` | Nothing else uses the app | Done |
+| 3.2 | AUTOMATED | The `verifier` subagent, with the prompt: "Verify the feature in `specs/F2-reopen-task/` against its `spec.md`." | `verification.md` with 16 rows, and one `.json` per criterion naming the commit | 16 of 16 PASS on `3324dcf`: 11 by HTTP requests, 5 in a browser. 16 `.json` files and 6 screenshots. It did not read the tests |
+| 3.3 | AUTOMATED | Claude reads the table, one evidence file and one screenshot, and checks that every `.json` names the commit | The report matches the files | It does |
+| 3.4 | AUTOMATED | `node scripts/trace.mjs F2-reopen-task full` | "Traceability passed (full)" | Passed |
+
+Two limits the verifier stated: for R2.3 the body of the 400 answer is the framework's own, which the
+specification allows; "without a reload" was shown by a marker on the window that survived the click.

@@ -1,0 +1,24 @@
+{
+  "criterion": "R4.1",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:01.248Z",
+  "result": "PASS",
+  "checks": {
+    "showsDone": true,
+    "oneReopenButtonWithName": true,
+    "visibleLabelIsReopen": true
+  },
+  "seen": {
+    "screen": "r4-1.png",
+    "row": {
+      "text": "Fix the tap\nOwner: Ana\nDone\nReopen",
+      "buttons": [
+        {
+          "text": "Reopen",
+          "ariaLabel": "Reopen Fix the tap"
+        }
+      ],
+      "aria": "- listitem:\n  - text: \"Fix the tap Owner: Ana Done\"\n  - button \"Reopen Fix the tap\": Reopen"
+    }
+  }
+}

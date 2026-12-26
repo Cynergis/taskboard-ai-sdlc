@@ -1,0 +1,21 @@
+{
+  "criterion": "R2.2",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:00.918Z",
+  "result": "PASS",
+  "checks": {
+    "noSuchTask": true,
+    "status404": true,
+    "exactBody": true,
+    "nothingChanged": true
+  },
+  "seen": {
+    "response": {
+      "request": "POST /api/tasks/999999/reopen",
+      "status": 404,
+      "body": {
+        "error": "Task not found"
+      }
+    }
+  }
+}

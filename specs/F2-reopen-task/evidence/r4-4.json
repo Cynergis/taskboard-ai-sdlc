@@ -1,0 +1,43 @@
+{
+  "criterion": "R4.4",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:01.865Z",
+  "result": "PASS",
+  "checks": {
+    "wasFlagged": true,
+    "noBannerWhileCompleted": true,
+    "bannerVisible": true,
+    "linkToEarlier": true,
+    "linkShowsEarlier": true,
+    "noReload": true
+  },
+  "seen": {
+    "screens": [
+      "r4-4-before.png",
+      "r4-4.png"
+    ],
+    "earlier": 22,
+    "flagged": 23,
+    "before": {
+      "text": "Call the bank\nDone\nReopen",
+      "buttons": [
+        {
+          "text": "Reopen",
+          "ariaLabel": "Reopen Call the bank"
+        }
+      ],
+      "aria": "- listitem:\n  - text: Call the bank Done\n  - button \"Reopen Call the bank\": Reopen"
+    },
+    "after": {
+      "text": "Call the bank\nComplete\n\nPossible duplicate of Call the bank",
+      "buttons": [
+        {
+          "text": "Complete",
+          "ariaLabel": "Complete Call the bank"
+        }
+      ],
+      "aria": "- listitem:\n  - text: Call the bank\n  - button \"Complete Call the bank\": Complete\n  - paragraph:\n    - text: Possible duplicate of\n    - link \"Call the bank\":\n      - /url: \"#task-22\""
+    },
+    "href": "#task-22"
+  }
+}

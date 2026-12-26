@@ -1,0 +1,67 @@
+{
+  "criterion": "R1.2",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:10:59.696Z",
+  "result": "PASS",
+  "checks": {
+    "completedFirst": true,
+    "inList": true,
+    "completedAtNull": true,
+    "same_id": true,
+    "same_listId": true,
+    "same_title": true,
+    "same_owner": true,
+    "same_dueDate": true,
+    "same_createdAt": true
+  },
+  "seen": {
+    "beforeCompletion": {
+      "id": 8,
+      "listId": 2,
+      "title": "Keep my details",
+      "owner": "Ana",
+      "dueDate": "2027-02-01",
+      "createdAt": "2026-12-26T04:10:59.669Z",
+      "completedAt": null,
+      "duplicateOf": null
+    },
+    "completed": {
+      "request": "POST /api/tasks/8/complete",
+      "status": 200,
+      "body": {
+        "id": 8,
+        "listId": 2,
+        "title": "Keep my details",
+        "owner": "Ana",
+        "dueDate": "2027-02-01",
+        "createdAt": "2026-12-26T04:10:59.669Z",
+        "completedAt": "2026-12-26T04:10:59.692Z",
+        "duplicateOf": null
+      }
+    },
+    "response": {
+      "request": "POST /api/tasks/8/reopen",
+      "status": 200,
+      "body": {
+        "id": 8,
+        "listId": 2,
+        "title": "Keep my details",
+        "owner": "Ana",
+        "dueDate": "2027-02-01",
+        "createdAt": "2026-12-26T04:10:59.669Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    "afterInList": {
+      "id": 8,
+      "listId": 2,
+      "title": "Keep my details",
+      "owner": "Ana",
+      "dueDate": "2027-02-01",
+      "createdAt": "2026-12-26T04:10:59.669Z",
+      "completedAt": null,
+      "duplicateOf": null
+    }
+  }
+}

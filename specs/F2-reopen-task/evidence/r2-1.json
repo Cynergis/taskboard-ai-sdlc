@@ -1,0 +1,62 @@
+{
+  "criterion": "R2.1",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:00.914Z",
+  "result": "PASS",
+  "checks": {
+    "status200": true,
+    "unchanged": true,
+    "repeatUnchanged": true,
+    "stillOpenInList": true
+  },
+  "seen": {
+    "before": {
+      "id": 10,
+      "listId": 2,
+      "title": "Already open",
+      "owner": "Sam",
+      "dueDate": "2027-03-01",
+      "createdAt": "2026-12-26T04:11:00.910Z",
+      "completedAt": null,
+      "duplicateOf": null
+    },
+    "response": {
+      "request": "POST /api/tasks/10/reopen",
+      "status": 200,
+      "body": {
+        "id": 10,
+        "listId": 2,
+        "title": "Already open",
+        "owner": "Sam",
+        "dueDate": "2027-03-01",
+        "createdAt": "2026-12-26T04:11:00.910Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    "again": {
+      "request": "POST /api/tasks/10/reopen",
+      "status": 200,
+      "body": {
+        "id": 10,
+        "listId": 2,
+        "title": "Already open",
+        "owner": "Sam",
+        "dueDate": "2027-03-01",
+        "createdAt": "2026-12-26T04:11:00.910Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    "listed": {
+      "id": 10,
+      "listId": 2,
+      "title": "Already open",
+      "owner": "Sam",
+      "dueDate": "2027-03-01",
+      "createdAt": "2026-12-26T04:11:00.910Z",
+      "completedAt": null,
+      "duplicateOf": null
+    }
+  }
+}
