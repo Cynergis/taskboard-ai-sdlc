@@ -72,8 +72,9 @@ jobs:
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
       TITLE: "Operate: a threshold is breached"
     steps:
+      # merge-multiple puts every file straight into "in", whether one artifact exists or two.
       - uses: actions/download-artifact@v8
-        with: { path: in }
+        with: { path: in, merge-multiple: true }
       - name: Write the report
         run: |
           {
@@ -81,11 +82,11 @@ jobs:
             echo
             echo "## Findings (from a script)"
             echo
-            cat in/findings/findings.md
+            cat in/findings.md
             echo
             echo "## Diagnosis (from Claude, not checked by a person)"
             echo
-            if [ -s in/diagnosis/diagnosis.md ]; then head -c 20000 in/diagnosis/diagnosis.md
+            if [ -s in/diagnosis.md ]; then head -c 20000 in/diagnosis.md
             else echo "None: the Claude step did not run or did not answer. See the run."; fi
             echo
             echo "## What happens next (HUMAN)"
