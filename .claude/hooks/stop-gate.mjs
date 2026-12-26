@@ -58,7 +58,7 @@ if (kind !== "chore") {
     finish(`specs/${feature}/spec.md is not the one merged to main, and product files changed. Undo the change to the spec: a new spec goes through spec/<feature> first.`, "spec");
   const approval = kind === "feature" && product.length ? planApproval(root, feature) : { ok: true };
   if (!approval.ok)
-    finish(`Product files changed without a current approval of the plan and the test plan: ${product.join(", ")}. ${approval.reason}. Undo these changes, or ask the reviewing engineer to approve again on GitHub.`, "plan approval");
+    finish(`Product files changed without a current approval of the plan and the test plan: ${product.join(", ")}. ${approval.reason}.${approval.merged ? "" : " Undo these changes, or ask the reviewing engineer to approve again on GitHub."}`, "plan approval");
 }
 
 if (kind === "spec" && has("spec.md")) {
@@ -75,7 +75,8 @@ if (kind === "feature" && has("plan.md") && !product.length) {
 }
 
 if (kind === "feature" && product.length) {
-  const run = spawnSync("npm", ["run", "--silent", "test:all"], { cwd: root, encoding: "utf8", env: { ...process.env, E2E_PORT: "4199" } });
+  // Its own port and results folder: a test run that the feature engineer started may be going on at the same time.
+  const run = spawnSync("npm", ["run", "--silent", "test:all"], { cwd: root, encoding: "utf8", env: { ...process.env, E2E_PORT: "4199", E2E_OUT: ".gate/test-results" } });
   if (run.status !== 0) finish(`The checks fail. Fix the product, not the tests.\n${(run.stdout + run.stderr).slice(-5000)}`, "tests");
   const { problems } = trace(root, feature, has("verification.md") ? "full" : "tests");
   if (problems.length) finish(problems.join("\n"), "traceability");

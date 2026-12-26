@@ -15,7 +15,10 @@ Look for, in this order:
 5. A criterion with no case in the test plan, or with no case for its boundary or its failure.
 6. A task that is not one commit's worth: it covers more than a few acceptance criteria, its own tests could not
    pass when it is done, or it waits for a task that comes after it.
-7. A file or a test that the work will need and the plan does not name.
+7. A file or a test that the work will need and no task of the plan names. A file that the plan mentions outside
+   its tasks is not named.
+8. A file that two tasks name, tests included: one task is one commit, so each file belongs to one task, or the
+   plan says which task commits it.
 
 Return Markdown: a verdict line (`Verdict: ready` or `Verdict: revise`), then numbered findings, each with the
 criterion ID, the file and line or the section of the plan or the test plan, what goes wrong, and the smallest fix. Say "No findings" if there
