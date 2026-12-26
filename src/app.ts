@@ -69,5 +69,14 @@ export function buildApp(store: TaskStore): FastifyInstance {
     },
   );
 
+  app.post<{ Params: { id: number } }>(
+    "/api/tasks/:id/reopen",
+    { schema: { params: idParams } },
+    (req, reply) => {
+      const task = store.reopenTask(req.params.id);
+      return task ?? reply.code(404).send({ error: "Task not found" });
+    },
+  );
+
   return app;
 }

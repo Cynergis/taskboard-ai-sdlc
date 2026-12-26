@@ -1,0 +1,70 @@
+{
+  "criterion": "R3.3",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:00.943Z",
+  "result": "PASS",
+  "checks": {
+    "wasFlagged": true,
+    "responseHasNoFlag": true,
+    "listHasNoFlag": true,
+    "earlierStaysCompleted": true
+  },
+  "seen": {
+    "earlier": {
+      "id": 16,
+      "listId": 2,
+      "title": "R3.3 pair",
+      "owner": null,
+      "dueDate": null,
+      "createdAt": "2026-12-26T04:11:00.938Z",
+      "completedAt": null,
+      "duplicateOf": null
+    },
+    "flagged": {
+      "id": 17,
+      "listId": 2,
+      "title": "R3.3 pair",
+      "owner": null,
+      "dueDate": null,
+      "createdAt": "2026-12-26T04:11:00.939Z",
+      "completedAt": null,
+      "duplicateOf": 16
+    },
+    "response": {
+      "request": "POST /api/tasks/17/reopen",
+      "status": 200,
+      "body": {
+        "id": 17,
+        "listId": 2,
+        "title": "R3.3 pair",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:11:00.939Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    "listed": [
+      {
+        "id": 16,
+        "listId": 2,
+        "title": "R3.3 pair",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:11:00.938Z",
+        "completedAt": "2026-12-26T04:11:00.941Z",
+        "duplicateOf": null
+      },
+      {
+        "id": 17,
+        "listId": 2,
+        "title": "R3.3 pair",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:11:00.939Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    ]
+  }
+}

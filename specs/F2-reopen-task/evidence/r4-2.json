@@ -1,0 +1,41 @@
+{
+  "criterion": "R4.2",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:01.448Z",
+  "result": "PASS",
+  "checks": {
+    "noDone": true,
+    "completeButtonVisible": true,
+    "noErrorShown": true,
+    "noPageError": true,
+    "noReload": true,
+    "openInApi": true
+  },
+  "seen": {
+    "screens": [
+      "r4-1.png",
+      "r4-2.png"
+    ],
+    "before": {
+      "text": "Fix the tap\nOwner: Ana\nDone\nReopen",
+      "buttons": [
+        {
+          "text": "Reopen",
+          "ariaLabel": "Reopen Fix the tap"
+        }
+      ],
+      "aria": "- listitem:\n  - text: \"Fix the tap Owner: Ana Done\"\n  - button \"Reopen Fix the tap\": Reopen"
+    },
+    "after": {
+      "text": "Fix the tap\nOwner: Ana\nComplete",
+      "buttons": [
+        {
+          "text": "Complete",
+          "ariaLabel": "Complete Fix the tap"
+        }
+      ],
+      "aria": "- listitem:\n  - text: \"Fix the tap Owner: Ana\"\n  - button \"Complete Fix the tap\": Complete"
+    },
+    "pageErrors": []
+  }
+}

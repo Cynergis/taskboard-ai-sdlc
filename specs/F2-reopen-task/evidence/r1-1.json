@@ -1,0 +1,38 @@
+{
+  "criterion": "R1.1",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:10:59.647Z",
+  "result": "PASS",
+  "checks": {
+    "wasCompleted": true,
+    "status200": true,
+    "completedAtNull": true,
+    "sameTask": true
+  },
+  "seen": {
+    "before": {
+      "id": 4,
+      "listId": 1,
+      "title": "Water the plants",
+      "owner": null,
+      "dueDate": null,
+      "createdAt": "2026-12-22T04:10:19.261Z",
+      "completedAt": "2026-12-25T04:10:19.261Z",
+      "duplicateOf": null
+    },
+    "response": {
+      "request": "POST /api/tasks/4/reopen",
+      "status": 200,
+      "body": {
+        "id": 4,
+        "listId": 1,
+        "title": "Water the plants",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-22T04:10:19.261Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    }
+  }
+}

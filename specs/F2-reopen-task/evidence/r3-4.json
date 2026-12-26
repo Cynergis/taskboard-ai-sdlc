@@ -1,0 +1,84 @@
+{
+  "criterion": "R3.4",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:00.947Z",
+  "result": "PASS",
+  "checks": {
+    "neitherFlaggedAtCreation": true,
+    "bothOpen": true,
+    "responseHasNoFlag": true,
+    "neitherFlagged": true
+  },
+  "seen": {
+    "old": {
+      "id": 18,
+      "listId": 2,
+      "title": "Buy milk",
+      "owner": null,
+      "dueDate": null,
+      "createdAt": "2026-12-26T04:11:00.944Z",
+      "completedAt": null,
+      "duplicateOf": null
+    },
+    "completed": {
+      "request": "POST /api/tasks/18/complete",
+      "status": 200,
+      "body": {
+        "id": 18,
+        "listId": 2,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:11:00.944Z",
+        "completedAt": "2026-12-26T04:11:00.944Z",
+        "duplicateOf": null
+      }
+    },
+    "later": {
+      "id": 19,
+      "listId": 2,
+      "title": "Buy milk",
+      "owner": null,
+      "dueDate": null,
+      "createdAt": "2026-12-26T04:11:00.945Z",
+      "completedAt": null,
+      "duplicateOf": null
+    },
+    "response": {
+      "request": "POST /api/tasks/18/reopen",
+      "status": 200,
+      "body": {
+        "id": 18,
+        "listId": 2,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:11:00.944Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    "listed": [
+      {
+        "id": 18,
+        "listId": 2,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:11:00.944Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 19,
+        "listId": 2,
+        "title": "Buy milk",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:11:00.945Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    ]
+  }
+}

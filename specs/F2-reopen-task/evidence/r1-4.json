@@ -1,0 +1,157 @@
+{
+  "criterion": "R1.4",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:10:59.668Z",
+  "result": "PASS",
+  "checks": {
+    "status200": true,
+    "targetReopened": true,
+    "sameOrder": true,
+    "othersUnchanged": true,
+    "completedNeighbourStaysCompleted": true,
+    "otherListUnchanged": true,
+    "seededReopenKeptOrder": true
+  },
+  "seen": {
+    "target": 6,
+    "openNeighbour": 5,
+    "response": {
+      "request": "POST /api/tasks/6/reopen",
+      "status": 200,
+      "body": {
+        "id": 6,
+        "listId": 1,
+        "title": "Order middle",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:10:59.655Z",
+        "completedAt": null,
+        "duplicateOf": null
+      }
+    },
+    "listBefore": [
+      {
+        "id": 1,
+        "listId": 1,
+        "title": "Buy milk",
+        "owner": "Ana",
+        "dueDate": null,
+        "createdAt": "2026-12-21T04:10:19.259Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 2,
+        "listId": 1,
+        "title": "Clean the gutters",
+        "owner": "Sam",
+        "dueDate": null,
+        "createdAt": "2026-11-25T04:10:19.260Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 4,
+        "listId": 1,
+        "title": "Water the plants",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-22T04:10:19.261Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 5,
+        "listId": 1,
+        "title": "Order first",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:10:59.651Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 6,
+        "listId": 1,
+        "title": "Order middle",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:10:59.655Z",
+        "completedAt": "2026-12-26T04:10:59.661Z",
+        "duplicateOf": null
+      },
+      {
+        "id": 7,
+        "listId": 1,
+        "title": "Order last",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:10:59.658Z",
+        "completedAt": "2026-12-26T04:10:59.663Z",
+        "duplicateOf": null
+      }
+    ],
+    "listAfter": [
+      {
+        "id": 1,
+        "listId": 1,
+        "title": "Buy milk",
+        "owner": "Ana",
+        "dueDate": null,
+        "createdAt": "2026-12-21T04:10:19.259Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 2,
+        "listId": 1,
+        "title": "Clean the gutters",
+        "owner": "Sam",
+        "dueDate": null,
+        "createdAt": "2026-11-25T04:10:19.260Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 4,
+        "listId": 1,
+        "title": "Water the plants",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-22T04:10:19.261Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 5,
+        "listId": 1,
+        "title": "Order first",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:10:59.651Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 6,
+        "listId": 1,
+        "title": "Order middle",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:10:59.655Z",
+        "completedAt": null,
+        "duplicateOf": null
+      },
+      {
+        "id": 7,
+        "listId": 1,
+        "title": "Order last",
+        "owner": null,
+        "dueDate": null,
+        "createdAt": "2026-12-26T04:10:59.658Z",
+        "completedAt": "2026-12-26T04:10:59.663Z",
+        "duplicateOf": null
+      }
+    ]
+  }
+}

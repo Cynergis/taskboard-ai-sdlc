@@ -1,0 +1,87 @@
+{
+  "criterion": "R4.3",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:01.532Z",
+  "result": "PASS",
+  "checks": {
+    "noReopenOnNewOpenTask": true,
+    "noReopenOnAnyOpenTask": true,
+    "completeButtonThere": true
+  },
+  "seen": {
+    "screen": "r4-3.png",
+    "openTask": 21,
+    "rows": {
+      "1": {
+        "text": "Buy milk\nOwner: Ana\nComplete",
+        "buttons": [
+          {
+            "text": "Complete",
+            "ariaLabel": "Complete Buy milk"
+          }
+        ],
+        "aria": "- listitem:\n  - text: \"Buy milk Owner: Ana\"\n  - button \"Complete Buy milk\": Complete"
+      },
+      "2": {
+        "text": "Clean the gutters\nOwner: Sam\nComplete",
+        "buttons": [
+          {
+            "text": "Complete",
+            "ariaLabel": "Complete Clean the gutters"
+          }
+        ],
+        "aria": "- listitem:\n  - text: \"Clean the gutters Owner: Sam\"\n  - button \"Complete Clean the gutters\": Complete"
+      },
+      "4": {
+        "text": "Water the plants\nComplete",
+        "buttons": [
+          {
+            "text": "Complete",
+            "ariaLabel": "Complete Water the plants"
+          }
+        ],
+        "aria": "- listitem:\n  - text: Water the plants\n  - button \"Complete Water the plants\": Complete"
+      },
+      "5": {
+        "text": "Order first\nComplete",
+        "buttons": [
+          {
+            "text": "Complete",
+            "ariaLabel": "Complete Order first"
+          }
+        ],
+        "aria": "- listitem:\n  - text: Order first\n  - button \"Complete Order first\": Complete"
+      },
+      "6": {
+        "text": "Order middle\nComplete",
+        "buttons": [
+          {
+            "text": "Complete",
+            "ariaLabel": "Complete Order middle"
+          }
+        ],
+        "aria": "- listitem:\n  - text: Order middle\n  - button \"Complete Order middle\": Complete"
+      },
+      "20": {
+        "text": "Fix the tap\nOwner: Ana\nComplete",
+        "buttons": [
+          {
+            "text": "Complete",
+            "ariaLabel": "Complete Fix the tap"
+          }
+        ],
+        "aria": "- listitem:\n  - text: \"Fix the tap Owner: Ana\"\n  - button \"Complete Fix the tap\": Complete"
+      },
+      "21": {
+        "text": "Never completed\nComplete",
+        "buttons": [
+          {
+            "text": "Complete",
+            "ariaLabel": "Complete Never completed"
+          }
+        ],
+        "aria": "- listitem:\n  - text: Never completed\n  - button \"Complete Never completed\": Complete"
+      }
+    }
+  }
+}

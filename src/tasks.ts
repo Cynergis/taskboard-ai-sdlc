@@ -110,4 +110,10 @@ export class TaskStore {
       .run(this.now().toISOString(), id);
     return this.task(id);
   }
+
+  /** Reopening clears the completion time and nothing else. An open task stays as it is. */
+  reopenTask(id: number): Task | undefined {
+    this.db.prepare("UPDATE tasks SET completed_at = NULL WHERE id = ?").run(id);
+    return this.task(id);
+  }
 }

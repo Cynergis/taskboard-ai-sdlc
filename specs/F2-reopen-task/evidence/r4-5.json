@@ -1,0 +1,49 @@
+{
+  "criterion": "R4.5",
+  "commit": "3324dcf15873e5167c0c4ec40a57ecb5486ed7d4",
+  "takenAt": "2026-12-26T04:11:03.528Z",
+  "result": "PASS",
+  "checks": {
+    "nameAsText": true,
+    "titleShownAsText": true,
+    "noImageElement": true,
+    "noDialog": true,
+    "noImageRequest": true,
+    "noPageError": true
+  },
+  "seen": {
+    "screen": "r4-5.png",
+    "row": {
+      "text": "<img src=x onerror=alert(1)>\nDone\nReopen",
+      "buttons": [
+        {
+          "text": "Reopen",
+          "ariaLabel": "Reopen <img src=x onerror=alert(1)>"
+        }
+      ],
+      "aria": "- listitem:\n  - text: <img src=x onerror=alert(1)> Done\n  - button \"Reopen <img src=x onerror=alert(1)>\": Reopen"
+    },
+    "afterReopen": {
+      "text": "<img src=x onerror=alert(1)>\nComplete",
+      "buttons": [
+        {
+          "text": "Complete",
+          "ariaLabel": "Complete <img src=x onerror=alert(1)>"
+        }
+      ],
+      "aria": "- listitem:\n  - text: <img src=x onerror=alert(1)>\n  - button \"Complete <img src=x onerror=alert(1)>\": Complete"
+    },
+    "dialogs": [],
+    "requests": [
+      "http://127.0.0.1:4300/",
+      "http://127.0.0.1:4300/style.css",
+      "http://127.0.0.1:4300/app.js",
+      "http://127.0.0.1:4300/api/lists",
+      "http://127.0.0.1:4300/api/lists/1/tasks",
+      "http://127.0.0.1:4300/api/lists/1/tasks",
+      "http://127.0.0.1:4300/api/tasks/24/reopen",
+      "http://127.0.0.1:4300/api/lists/1/tasks"
+    ],
+    "pageErrors": []
+  }
+}
