@@ -22,7 +22,9 @@ function material(name, root, feature) {
   const base = git(root, "merge-base", approvedRef(root), "HEAD").trim();
   git(root, "add", "--intent-to-add", "--all"); // so that new files show up in the diff
   const diff = git(root, "diff", base, "--", "src", "public", "tests", "scripts", "package.json");
-  return `${file("spec.md")}\n${file("plan.md")}\n<diff>\n${diff}\n</diff>`;
+  // The deviations from the plan that Build wrote down, and the healer's repairs: the question reads both.
+  const repairs = git(root, "log", "--no-merges", "--format=%h %s", "-i", "--grep=^Repair", `${base}..HEAD`).trim();
+  return `${file("spec.md")}\n${file("plan.md")}\n${file("deviations.md")}\n<repairs>\n${repairs || "none"}\n</repairs>\n<diff>\n${diff}\n</diff>`;
 }
 
 export function ask(name, feature, root = process.cwd()) {

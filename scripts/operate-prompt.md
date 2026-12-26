@@ -9,7 +9,7 @@ For each breach, write:
 2. **Likely cause:** name the file and line you read, or say that you could not find the cause.
 3. **Proposed action:** one of
    - a pull request on a `chore/<name>` branch, for a dependency change or a control change;
-   - a new feature flow starting at `spec/<feature>`, when the product's behaviour must change;
+   - a new feature flow starting at `spec/<feature>`, then `feature/<ID>-<name>`, when the product's behaviour must change;
    - a runbook action for a person, such as rerunning a job.
 4. **Risk of the action:** what could break, and which tests would show it.
 

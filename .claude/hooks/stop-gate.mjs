@@ -5,7 +5,7 @@
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { branchOf, CAP, changedFiles, FORBIDDEN, parseBranch, PRODUCT, sha } from "../../scripts/flow.mjs";
+import { branchOf, CAP, changedFiles, FORBIDDEN, isMerged, parseBranch, planApproval, PRODUCT, sha } from "../../scripts/flow.mjs";
 import { ask } from "../../scripts/gate-question.mjs";
 import { trace } from "../../scripts/trace.mjs";
 
@@ -46,22 +46,35 @@ function question(name) {
   if (answer.result !== "pass") finish(answer.reason, name);
 }
 
+// The stage of a feature branch is read from what exists, not from its name: no product file yet means Plan.
+const product = changed.filter((f) => PRODUCT.test(f));
+
 // These catch what the edit hook cannot see, such as a file changed through a shell command.
 if (kind !== "chore") {
   const forbidden = changed.filter((f) => FORBIDDEN.some((p) => p.test(f)));
   if (forbidden.length) finish(`Control files changed on a feature branch: ${forbidden.join(", ")}. Undo these changes.`, "forbidden path");
-  const product = changed.filter((f) => PRODUCT.test(f));
-  if (kind !== "build" && product.length) finish(`Product files changed outside a build/* branch: ${product.join(", ")}. Undo these changes.`, "forbidden path");
+  if (kind !== "feature" && product.length) finish(`Product files changed outside a feature/* branch: ${product.join(", ")}. Undo these changes.`, "forbidden path");
+  if (kind === "feature" && product.length && !isMerged(root, `specs/${feature}/spec.md`))
+    finish(`specs/${feature}/spec.md is not the one merged to main, and product files changed. Undo the change to the spec: a new spec goes through spec/<feature> first.`, "spec");
+  const approval = kind === "feature" && product.length ? planApproval(root, feature) : { ok: true };
+  if (!approval.ok)
+    finish(`Product files changed without a current approval of the plan and the test plan: ${product.join(", ")}. ${approval.reason}. Undo these changes, or ask the reviewing engineer to approve again on GitHub.`, "plan approval");
 }
 
-if ((kind === "spec" && has("spec.md")) || (kind === "plan" && has("plan.md"))) {
-  const { problems } = trace(root, feature, kind);
+if (kind === "spec" && has("spec.md")) {
+  const { problems } = trace(root, feature, "spec");
   if (problems.length) finish(problems.join("\n"), "traceability");
-  if (kind === "spec") question("spec_testable");
-  if (kind === "plan" && !has("critique.md")) finish("specs/" + feature + "/critique.md is missing: have the critic subagent review the plan.", "critic");
+  question("spec_testable");
 }
 
-if (kind === "build" && changed.some((f) => PRODUCT.test(f))) {
+if (kind === "feature" && has("plan.md") && !product.length) {
+  const { problems } = trace(root, feature, "plan");
+  if (problems.length) finish(problems.join("\n"), "traceability");
+  if (!has("test-plan.md")) finish("specs/" + feature + "/test-plan.md is missing: the test plan is written in Plan, and approved with the plan.", "test plan");
+  if (!has("critique.md")) finish("specs/" + feature + "/critique.md is missing: have the critic subagent review the plan and the test plan.", "critic");
+}
+
+if (kind === "feature" && product.length) {
   const run = spawnSync("npm", ["run", "--silent", "test:all"], { cwd: root, encoding: "utf8", env: { ...process.env, E2E_PORT: "4199" } });
   if (run.status !== 0) finish(`The checks fail. Fix the product, not the tests.\n${(run.stdout + run.stderr).slice(-5000)}`, "tests");
   const { problems } = trace(root, feature, has("verification.md") ? "full" : "tests");

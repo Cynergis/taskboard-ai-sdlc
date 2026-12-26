@@ -1,11 +1,13 @@
 /**
- * Traceability: follows each requirement from the spec to the plan, the tests and the evidence.
+ * Traceability: follows each requirement from the spec to the plan, its tasks, the commits, the tests and the evidence.
  * Usage: node scripts/trace.mjs <feature> <spec|plan|tests|full>
+ * Limits: a file counts as named when its path appears in plan.md. A change made by hand while merging main is not
+ * seen. A repair is compared by what its tests assert, not by what they assert it on.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { testFiles } from "./flow.mjs";
+import { assertions, baseOf, changedFiles, PRODUCT, testFiles, tryGit } from "./flow.mjs";
 
 const LEVELS = ["spec", "plan", "tests", "full"];
 
@@ -30,14 +32,25 @@ export function trace(root, feature, level) {
 
   const mentions = (text, id) => new RegExp(`(?<![\\w.])${id.replace(".", "\\.")}(?![\\w]|\\.\\d)`).test(text);
 
+  const plan = depth >= 1 ? read("plan.md") : null;
+  // The plan cuts the feature into tasks, '### T1: ...', and one task is one commit.
+  const sections = plan ? plan.split(/^(?=#{1,3} )/m).filter((s) => /^### T\d+\b/.test(s)) : [];
+  const tasks = sections.map((s) => /^### (T\d+)/.exec(s)[1]);
   if (depth >= 1) {
-    const plan = read("plan.md");
     if (!plan) problems.push("plan.md is missing");
-    else for (const c of criteria) if (!mentions(plan, c)) problems.push(`plan.md does not map ${c} to files and tests`);
+    else {
+      for (const c of criteria) if (!mentions(plan, c)) problems.push(`plan.md does not map ${c} to files and tests`);
+      if (!tasks.length) problems.push("plan.md names no task such as '### T1: ...'. The feature is cut into tasks, and one task is one commit");
+      for (const t of new Set(tasks.filter((x, i) => tasks.indexOf(x) !== i))) problems.push(`${t} is defined twice in plan.md`);
+      sections.forEach((s, i) => { if (!criteria.some((c) => mentions(s, c))) problems.push(`${tasks[i]} names no criterion that it covers`); });
+    }
   }
 
+  if (depth >= 2 && plan) problems.push(...build(root, feature, plan, tasks, read("deviations.md") ?? "", depth >= 3));
+
+  // Only the test files that the plan names count: another feature's test with the same ID proves nothing here.
   const titles = depth >= 2
-    ? testFiles(root).flatMap((file) =>
+    ? testFiles(root).filter((file) => !plan || plan.includes(file)).flatMap((file) =>
         [...readFileSync(join(root, file), "utf8").matchAll(/\b(?:test|it|describe)(?:\.each\([\s\S]*?\))?\(\s*(["'`])([\s\S]*?)\1/g)]
           .map((m) => ({ file, title: m[2] })))
     : [];
@@ -56,11 +69,66 @@ export function trace(root, feature, level) {
         if (cells[2] !== "PASS") problems.push(`${id} is ${cells[2] || "blank"} in verification.md`);
         if (!evidence.length) problems.push(`${id} names no evidence file`);
         for (const e of evidence) if (!existsSync(join(dir, e))) problems.push(`${id}: ${e} does not exist`);
+        if (evidence.length && !evidence.some((e) => e.endsWith(".json"))) problems.push(`${id} needs a .json evidence file, which records the commit it was taken on`);
+        for (const e of evidence) if (e.endsWith(".json") && existsSync(join(dir, e))) problems.push(...stale(root, id, e, readFileSync(join(dir, e), "utf8")));
       }
     }
     return { id, tests, evidence };
   });
   return { problems, rows };
+}
+
+/** What Build must leave behind: each change belongs to a task or is a repair, and nothing strays from the plan unsaid. */
+function build(root, feature, plan, tasks, deviations, finished) {
+  const problems = [];
+  const base = baseOf(root);
+  for (const f of changedFiles(root).filter((f) => PRODUCT.test(f) && !plan.includes(f))) {
+    if (tryGit(root, "cat-file", "-e", `${base}:${f}`) == null) problems.push(`${f} is a new file that plan.md does not name. That is not a small deviation: go back to the plan and its approval`);
+    else if (!deviations.includes(f)) problems.push(`${f} changed and plan.md does not name it. Write the file and the reason in specs/${feature}/deviations.md, and in the commit`);
+  }
+  const log = tryGit(root, "log", "--no-merges", "--no-renames", "--format=%x00%H%x09%s", "--name-status", `${base}..HEAD`) ?? "";
+  const done = new Set();
+  const product = new Map();
+  for (const entry of log.split("\0").filter(Boolean)) {
+    const [head, ...lines] = entry.trim().split("\n");
+    const [hash, subject] = head.split("\t");
+    const files = lines.filter(Boolean).map((l) => l.split("\t")).map((p) => ({ status: p[0], path: p.at(-1) })).filter((f) => PRODUCT.test(f.path));
+    const name = `Commit ${hash.slice(0, 7)} "${subject}"`;
+    if (files.length && /^Repair\b/i.test(subject)) {
+      // The healer's repair: it may change how a browser test finds an element, and nothing that the test checks.
+      for (const f of files) {
+        const same = f.status === "M" && f.path.startsWith("tests/browser/")
+          && assertions(tryGit(root, "show", `${hash}^:${f.path}`) ?? "") === assertions(tryGit(root, "show", `${hash}:${f.path}`) ?? "\0");
+        if (!same) problems.push(`${name} is a repair, and in ${f.path} it changes more than how a browser test finds an element. A changed check goes to the feature engineer`);
+      }
+      continue;
+    }
+    const [, task, fix] = /^(T\d+)\b(\s+fix\b)?/.exec(subject) ?? [];
+    // A task may change no product file, such as one that only adds seed data: its commit still counts as done.
+    if (!tasks.includes(task)) {
+      if (files.length) problems.push(`${name} changes product files and names no task of plan.md. Start its subject with the task, such as "${tasks[0] ?? "T1"} ...", or with "Repair" for a healer's repair`);
+    } else {
+      done.add(task);
+      if (files.length && !fix) product.set(task, (product.get(task) ?? 0) + 1);
+    }
+  }
+  for (const [task, count] of product) if (count > 1) problems.push(`${task} has ${count} commits that change product files. One task is one commit; a later correction starts with "${task} fix"`);
+  if (finished) for (const t of tasks) if (!done.has(t)) problems.push(`${t} has no commit`);
+  return problems;
+}
+
+/** Evidence is good for the code it was taken on. It records that commit, and code changed since makes it stale. */
+function stale(root, id, file, text) {
+  let commit;
+  try { commit = JSON.parse(text).commit; } catch { return [`${id}: ${file} is not valid JSON`]; }
+  if (typeof commit !== "string" || !/^[0-9a-f]{7,40}$/.test(commit)) return [`${id}: ${file} does not record the commit it was taken on, as "commit"`];
+  if (tryGit(root, "merge-base", "--is-ancestor", commit, "HEAD") == null) return [`${id}: ${file} was taken on ${commit.slice(0, 7)}, which is not a commit of this branch`];
+  // Commits of this branch made after the evidence, and work not yet committed. What main brought in is not counted.
+  const since = (tryGit(root, "log", "--no-merges", "--format=", "--name-only", `${commit}..HEAD`, "--not", baseOf(root) ?? commit, "--", "src", "public") ?? "")
+    + (tryGit(root, "diff", "--name-only", "HEAD", "--", "src", "public") ?? "")
+    + (tryGit(root, "ls-files", "--others", "--exclude-standard", "--", "src", "public") ?? "");
+  const files = [...new Set(since.split("\n").filter(Boolean))];
+  return files.length ? [`${id}: ${file} is older than the code. Changed since ${commit.slice(0, 7)}: ${files.join(", ")}. Run the verifier again`] : [];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

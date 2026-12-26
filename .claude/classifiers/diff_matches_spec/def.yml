@@ -8,6 +8,9 @@ prompt: |
   API client could notice that the spec does not ask for.
   fail: a requirement is missing or implemented differently, there is extra observable behavior,
   or you cannot tell. Name the requirement and the file.
+  The material may include deviations.md, the changed files that the plan did not name, and the list of
+  repairs made to browser tests. Read both. A deviation with a reason that holds is not a failure. A
+  deviation that changes behavior, or a repair that changes what a test checks, is.
   Do not judge style, performance or test quality.
 outputs:
   result: { type: criteria, values: [pass, fail] }
