@@ -1,0 +1,145 @@
+# Stage 7, Operate, step "Propose", light path: one pull request per dependency that is a major version behind.
+#   plan    - a script lists the bumps to try. No model, no secret.
+#   bump    - tries one bump and runs every check. It runs new package code, so it can only read the repository.
+#   propose - green bump: pushes chore/bump-<package> and opens a pull request. Red bump: comments on the Operate
+#             issue. It runs no repository or package code, and it is the only job that can write.
+# No model is used. Nothing merges here: the ruleset on main still needs green checks and a person's approval.
+# HUMAN: GitHub holds the checks of a pull request opened by a workflow until a person with write access
+# presses "Approve workflows to run" on it.
+name: Operate fix
+on:
+  workflow_run:
+    workflows: [Operate]
+    types: [completed]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency: { group: operate-fix, cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      bumps: ${{ steps.list.outputs.bumps }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci --ignore-scripts
+      - id: list
+        run: node scripts/operate-fix.mjs list
+
+  bump:
+    needs: plan
+    if: needs.plan.outputs.bumps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        bump: ${{ fromJSON(needs.plan.outputs.bumps) }}
+    env:
+      NAME: ${{ matrix.bump.name }}
+      OUT: ${{ runner.temp }}/bump
+    steps:
+      - uses: actions/checkout@v7
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v7
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - name: Bump the package
+        id: apply
+        continue-on-error: true
+        run: node scripts/operate-fix.mjs apply "$NAME" 2>&1 | tee apply.log
+      - name: Run every check
+        id: checks
+        if: steps.apply.outcome == 'success'
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          {
+            npx playwright install --with-deps chromium > /dev/null
+            npm audit --audit-level=high && npm run test:all && npm run test:controls
+          } 2>&1 | tee checks.log
+      - name: Save the result
+        env:
+          RESULT: ${{ steps.apply.outcome == 'success' && steps.checks.outcome == 'success' && 'green' || 'red' }}
+          FAILED_AT: ${{ steps.apply.outcome != 'success' && 'npm install' || 'the checks' }}
+        run: |
+          mkdir -p "$OUT"
+          echo "$RESULT" > "$OUT/result"
+          echo "$FAILED_AT" > "$OUT/failed-at"
+          git diff --binary -- package.json package-lock.json > "$OUT/bump.patch"
+          tail -c 4000 "$( [ -f checks.log ] && echo checks.log || echo apply.log )" > "$OUT/log-tail.txt"
+      - uses: actions/upload-artifact@v7
+        with: { name: "bump-${{ strategy.job-index }}", path: "${{ runner.temp }}/bump", retention-days: 30 }
+
+  propose:
+    needs: [plan, bump]
+    if: always() && needs.plan.result == 'success' && needs.plan.outputs.bumps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions: { contents: write, pull-requests: write, issues: write }
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        bump: ${{ fromJSON(needs.plan.outputs.bumps) }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      NAME: ${{ matrix.bump.name }}
+      CURRENT: ${{ matrix.bump.current }}
+      LATEST: ${{ matrix.bump.latest }}
+      BRANCH: ${{ matrix.bump.branch }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      IN: ${{ runner.temp }}/bump
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with: { name: "bump-${{ strategy.job-index }}", path: "${{ runner.temp }}/bump" }
+      - name: Find the open Operate issue
+        run: |
+          issue=$(gh issue list --state open --search '"Operate: a threshold is breached" in:title' --json number --jq '.[0].number // empty')
+          echo "ISSUE=$issue" >> "$GITHUB_ENV"
+      - name: Green - open a pull request
+        run: |
+          [ "$(cat "$IN/result")" = green ] || exit 0
+          # The patch comes from a job that ran package code. It may touch these two files and nothing else.
+          touched=$(git apply --numstat "$IN/bump.patch" | cut -f3 | sort | tr '\n' ' ')
+          [ "$touched" = "package-lock.json package.json " ] || { echo "The patch touches: $touched"; exit 1; }
+          git switch -c "$BRANCH"
+          git apply "$IN/bump.patch"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -qam "Bump $NAME from $CURRENT to $LATEST"
+          git push -q origin "$BRANCH"
+          {
+            echo "Opened by the Operate stage (light path). No model wrote this change, and no person has reviewed it yet."
+            echo
+            echo "- **Change:** \`$NAME\` from \`$CURRENT\` to \`$LATEST\`, in \`package.json\` and \`package-lock.json\` only."
+            echo "- **Checked before opening:** lint, types, unit, API, browser and control tests, and \`npm audit\`, all passed in [this run]($RUN_URL)."
+            echo "- **Not checked:** whether a major version changes behaviour that no test covers. Read the package's release notes."
+            [ -n "$ISSUE" ] && echo "- **Found by:** #$ISSUE"
+            echo
+            echo "**HUMAN:** press \"Approve workflows to run\" below so the required checks start, then review and approve."
+          } > body.md
+          gh pr create --base main --head "$BRANCH" --title "Bump $NAME from $CURRENT to $LATEST" --body-file body.md
+      - name: Red - report, and open no pull request
+        run: |
+          [ "$(cat "$IN/result")" = red ] || exit 0
+          {
+            echo "**Light path stopped for \`$NAME\` \`$CURRENT\` → \`$LATEST\`:** $(cat "$IN/failed-at") failed, so no pull request was opened ([run]($RUN_URL))."
+            echo
+            echo "A failing check means the bump needs real work. It takes the full flow, starting with a spec on \`spec/<name>\`."
+            echo
+            echo "<details><summary>End of the log</summary>"
+            echo
+            echo '````'
+            sed 's/`\{4,\}/```/g' "$IN/log-tail.txt"
+            echo '````'
+            echo "</details>"
+          } > comment.md
+          cat comment.md >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$ISSUE" ]; then gh issue comment "$ISSUE" --body-file comment.md
+          else echo "No open Operate issue to comment on."; fi
