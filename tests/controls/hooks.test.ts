@@ -44,7 +44,7 @@ const stop = () => hook("stop-gate.mjs", {});
 
 function fakeModel(result: string) {
   const body = JSON.stringify({ structured_output: { result, reason: `model says ${result}` }, total_cost_usd: 0.01 });
-  put("bin/claude", `#!/bin/sh\ncat >/dev/null\necho call >> "${root}/bin/calls"\nprintf '%s' '${body}'\n`);
+  put("bin/claude", `#!/bin/sh\ncat > "${root}/bin/asked"\necho call >> "${root}/bin/calls"\nprintf '%s' '${body}'\n`);
   chmodSync(join(root, "bin/claude"), 0o755);
 }
 const modelCalls = () =>
@@ -362,6 +362,28 @@ describe("stop gate", () => {
     expect(stop().reason).toContain("boom");
     put(".claude/settings.json", "{}");
     expect(stop().reason).toContain(".claude/settings.json");
+  });
+
+  it("gives the gate question the deviations and the repairs to read", () => {
+    put("specs/f/plan.md", `${PLAN}| R1.1 | public/a.js | tests/browser/a.spec.ts |\n`);
+    put("specs/f/spec.md", SPEC);
+    commit("before");
+    git("switch", "-qc", "feature/f");
+    put("specs/f/test-plan.md", "cases");
+    put("tests/browser/a.spec.ts", TEST);
+    put("tests/unit/a.test.ts", TEST);
+    put("src/a.ts", "x");
+    approvePlan();
+    put("tests/browser/a.spec.ts", TEST.replace('getByText("old")', 'getByRole("row")'));
+    commit("Repair the row locator");
+    put("specs/f/deviations.md", "- src/old.ts: needed its export\n");
+    put("specs/f/verification.md", "| R1.1 | PASS | evidence/a.json | seen |\n");
+    put("specs/f/evidence/a.json", JSON.stringify({ commit: head() }));
+    expect(stop()).toEqual({});
+    const asked = readFileSync(join(root, "bin/asked"), "utf8");
+    expect(asked).toContain("needed its export");
+    expect(asked).toContain("Repair the row locator");
+    expect(asked).toContain("<diff>");
   });
 
   it("blocks when the gate itself crashes", () => {
