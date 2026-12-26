@@ -47,5 +47,5 @@ What step 0.6 showed: a "yes" in the conversation does not open a gate. Only the
 | 1.5 | AUTOMATED | Claude writes `plan.md` (three tasks, six files named) and `test-plan.md` (9 API, 5 unit, 5 browser cases) | Both files | Written |
 | 1.6 | AUTOMATED | `node scripts/trace.mjs F2-reopen-task plan` | "Traceability passed (plan)" | Passed |
 | 1.7 | AUTOMATED | The `critic` subagent, with the prompt: "Review `specs/F2-reopen-task/plan.md` and `specs/F2-reopen-task/test-plan.md` against the approved `specs/F2-reopen-task/spec.md`." | A report, saved unedited as `critique.md` | Verdict "revise", one finding: cases B1 and B2 checked a button's accessible name but not its visible text. Both cases were corrected. The stop gate had refused to let the turn end while `critique.md` was missing |
-| 1.8 | AUTOMATED | Commit, push, `gh pr create --draft` | One draft pull request for the feature | See below |
+| 1.8 | AUTOMATED | Commit, push, `gh pr create --draft` | One draft pull request for the feature | Draft pull request 13 |
 | 1.9 | HUMAN | The reviewing engineer reads the plan, the test plan and the critique, and approves the draft pull request on GitHub with one review | An approval recorded on GitHub; only then may tests and code be written | *waiting* |
