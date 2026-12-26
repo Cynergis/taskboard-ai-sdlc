@@ -28,6 +28,17 @@ function showTask(id) {
   row.scrollIntoView({ block: "center" });
 }
 
+// A row's button: it posts the action for this task, then draws the list again.
+function taskButton(task, label, action) {
+  const button = element("button", { type: "button", textContent: label });
+  button.setAttribute("aria-label", `${label} ${task.title}`);
+  button.addEventListener("click", () => run(async () => {
+    await api(`/api/tasks/${task.id}/${action}`, {});
+    await refresh();
+  }));
+  return button;
+}
+
 function renderTask(task, byId) {
   const details = [task.owner && `Owner: ${task.owner}`, task.dueDate && `Due: ${task.dueDate}`]
     .filter(Boolean)
@@ -38,15 +49,12 @@ function renderTask(task, byId) {
   );
   if (task.completedAt) {
     item.classList.add("done");
-    item.append(element("span", { className: "status", textContent: "Done" }));
+    item.append(
+      element("span", { className: "status", textContent: "Done" }),
+      taskButton(task, "Reopen", "reopen"),
+    );
   } else {
-    const button = element("button", { type: "button", textContent: "Complete" });
-    button.setAttribute("aria-label", `Complete ${task.title}`);
-    button.addEventListener("click", () => run(async () => {
-      await api(`/api/tasks/${task.id}/complete`, {});
-      await refresh();
-    }));
-    item.append(button);
+    item.append(taskButton(task, "Complete", "complete"));
   }
   const earlier = task.duplicateOf !== null ? byId.get(task.duplicateOf) : undefined;
   if (earlier) {
