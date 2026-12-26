@@ -25,9 +25,12 @@ export function branchOf(root) {
   return (process.env.GITHUB_HEAD_REF || tryGit(root, "branch", "--show-current") || "").trim();
 }
 
-/** "build/duplicate-detection" -> { kind: "build", feature: "duplicate-detection" } */
+/**
+ * "feature/F4-call-back" -> { kind: "feature", feature: "F4-call-back" }. One branch carries a feature from its plan
+ * to its merge. "spec/<feature>" brings spec.md to main: it stands in for the feature gate of Spec Room.
+ */
 export function parseBranch(branch) {
-  const [, kind, feature] = /^(spec|plan|build|chore)\/([a-z0-9-]+)$/.exec(branch) ?? [];
+  const [, kind, feature] = /^(spec|feature|chore)\/([A-Za-z0-9-]+)$/.exec(branch) ?? [];
   return { kind: kind ?? "other", feature };
 }
 
@@ -53,11 +56,19 @@ export function changedFiles(root) {
 
 export const sha = (text) => createHash("sha256").update(text).digest("hex");
 
-export function testPlanApproved(root, feature) {
-  const plan = join(root, "specs", feature, "test-plan.md");
-  const mark = join(root, "specs", feature, "test-plan.approved.json");
-  if (!existsSync(plan) || !existsSync(mark)) return false;
-  return JSON.parse(readFileSync(mark, "utf8")).sha256 === sha(readFileSync(plan, "utf8"));
+/** One fingerprint for the plan and the test plan: a person approves both at once, and an edit to either cancels it. */
+export function planFingerprint(root, feature) {
+  const files = ["plan.md", "test-plan.md"].map((name) => join(root, "specs", feature ?? "", name));
+  if (!feature || !files.every((file) => existsSync(file))) return null;
+  return sha(files.map((file) => readFileSync(file, "utf8")).join("\0"));
+}
+
+/** True when a person approved the plan and the test plan as they stand now. */
+export function planApproved(root, feature) {
+  const mark = join(root, "specs", feature ?? "", "test-plan.approved.json");
+  const now = planFingerprint(root, feature);
+  if (!now || !existsSync(mark)) return false;
+  try { return JSON.parse(readFileSync(mark, "utf8")).sha256 === now; } catch { return false; }
 }
 
 export function testFiles(root, dir = "tests") {

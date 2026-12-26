@@ -1,7 +1,7 @@
 /** PreToolUse: decides whether a file may be written (or, for the test writer, read). Code only, no model. */
 import { existsSync, readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { branchOf, FORBIDDEN, isMerged, parseBranch, PRODUCT, testPlanApproved } from "../../scripts/flow.mjs";
+import { branchOf, FORBIDDEN, isMerged, parseBranch, PRODUCT, planApproved } from "../../scripts/flow.mjs";
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const root = process.env.CLAUDE_PROJECT_DIR ?? input.cwd;
@@ -19,7 +19,7 @@ if (tool === "Bash") {
   const runs = /(^|[\n;&|(]\s*)(\w+=\S+\s+)*(npm (run|run-script)|node)\s[^\n;&|]*approve[-:]test-plan/;
   const writes = /(>|(^|[\n;&|(]\s*)(tee|cp|mv|rm|touch|sed)\b)[^\n;&|]*(test-plan\.approved|\.gate\/)/;
   if (runs.test(args.command ?? "") || writes.test(args.command ?? ""))
-    deny("The test plan approval and the gate state belong to a person. Ask them to run `npm run approve:test-plan` in their own terminal.");
+    deny("The approval of the plan and the test plan, and the gate state, belong to a person. Ask them to run `npm run approve:test-plan` in their own terminal.");
   process.exit(0);
 }
 
@@ -35,18 +35,17 @@ if (["Read", "Grep", "Glob"].includes(tool)) {
 if (path.startsWith("..")) process.exit(0);
 
 const { kind, feature } = parseBranch(branchOf(root));
-if (/test-plan\.approved\.json$/.test(path)) deny("Only a person can approve the test plan, with `npm run approve:test-plan`.");
+if (/test-plan\.approved\.json$/i.test(path)) deny("Only a person can approve the plan and the test plan, with `npm run approve:test-plan`.");
 if (kind === "chore") process.exit(0);
 if (FORBIDDEN.some((f) => f.test(path)))
   deny(`${path} is a control file. A feature branch may not change it; use a chore/* branch with its own pull request.`);
 
 if (PRODUCT.test(path)) {
-  if (kind !== "build") deny(`Product code changes only on a build/<feature> branch. This branch is "${branchOf(root)}".`);
-  for (const doc of ["spec.md", "plan.md"])
-    if (!isMerged(root, `specs/${feature}/${doc}`))
-      deny(`specs/${feature}/${doc} is not approved: it must be merged to main, and unchanged since, before any code is written.`);
-  if (path.startsWith("tests/") && !testPlanApproved(root, feature))
-    deny(`specs/${feature}/test-plan.md has no current approval. Ask a person to run \`npm run approve:test-plan\`.`);
+  if (kind !== "feature") deny(`Product code changes only on a feature/<ID>-<name> branch. This branch is "${branchOf(root)}".`);
+  if (!isMerged(root, `specs/${feature}/spec.md`))
+    deny(`specs/${feature}/spec.md is not approved: it must be merged to main, and unchanged since, before any code is written.`);
+  if (!planApproved(root, feature))
+    deny(`specs/${feature}/plan.md and test-plan.md have no current approval. No test and no code before it. Ask a person to run \`npm run approve:test-plan\`.`);
 }
 
 if (agent === "test-writer" && !path.startsWith("tests/")) deny("The test writer may write only under tests/.");

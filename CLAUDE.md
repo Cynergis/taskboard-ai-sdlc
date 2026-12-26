@@ -8,12 +8,16 @@ A small task tracker, used to teach the AI SDLC flow in `docs/playbook/`.
 
 ## The flow
 
-Work on one feature lives in `specs/<feature>/`. The branch name sets the stage:
-`spec/<feature>`, `plan/<feature>`, `build/<feature>`. Control files change only on `chore/<name>`.
+Work on one feature lives in `specs/<feature>/`. One branch carries it from its plan to its merge:
+`feature/<ID>-<name>`, with one draft pull request. `spec/<feature>` brings `spec.md` to main first.
+The stage is read from what exists and what is approved, not from the branch name.
+Control files change only on `chore/<name>`.
 
 - `spec.md`: requirements as `### R1: ...`, acceptance criteria as `- **R1.1** Given ..., when ..., then ...`.
-- `plan.md`: every criterion ID mapped to files and tests. `critique.md`: the critic's report, unedited.
-- `test-plan.md`: the cases, by level. A person approves it with `npm run approve:test-plan`; never do it yourself.
+- `plan.md`: every criterion ID mapped to files and tests. `test-plan.md`: the cases, by level. Both are written in Plan.
+- `critique.md`: the critic's report, unedited.
+- A person approves the plan and the test plan together, with `npm run approve:test-plan`; never do it yourself.
+  No test and no code before that, and an edit to either file cancels it.
 - Test titles start with the criterion ID: `R1.2 does not flag ...`.
 - If a test fails, the product is wrong until a person says otherwise. Never skip a test or loosen a check.
 - When a hook blocks you, fix the cause. Do not look for another way to make the same change.

@@ -48,16 +48,24 @@ function fakeModel(result: string) {
 const modelCalls = () =>
   existsSync(join(root, "bin/calls")) ? readFileSync(join(root, "bin/calls"), "utf8").trim().split("\n").length : 0;
 
-function approveTestPlan() {
-  put("specs/f/test-plan.md", "cases");
-  const sha256 = createHash("sha256").update("cases").digest("hex");
+/** A person approves the plan and the test plan together, as they stand. */
+function approvePlan() {
+  const sha256 = createHash("sha256")
+    .update(["plan.md", "test-plan.md"].map((name) => readFileSync(join(root, "specs/f", name), "utf8")).join("\0"))
+    .digest("hex");
   put("specs/f/test-plan.approved.json", JSON.stringify({ sha256 }));
 }
-function startBuild() {
+/** The spec is merged, and the feature's one branch is open, with its plan and its test plan written. */
+function startFeature() {
   put("specs/f/spec.md", SPEC);
-  put("specs/f/plan.md", PLAN);
   commit();
-  git("switch", "-qc", "build/f");
+  git("switch", "-qc", "feature/f");
+  put("specs/f/plan.md", PLAN);
+  put("specs/f/test-plan.md", "cases");
+}
+function startBuild() {
+  startFeature();
+  approvePlan();
 }
 
 beforeEach(() => {
@@ -73,19 +81,52 @@ beforeEach(() => {
 });
 
 describe("edit guard", () => {
-  it("blocks product code outside a build branch", () => {
+  it("blocks product code outside a feature branch, the old stage branches included", () => {
     expect(write("src/a.ts")).toBe("deny");
-  });
-
-  it("blocks product code until the spec and the plan are merged, then allows it", () => {
-    git("switch", "-qc", "build/f");
     put("specs/f/spec.md", SPEC);
     put("specs/f/plan.md", PLAN);
+    put("specs/f/test-plan.md", "cases");
+    approvePlan();
+    commit();
+    for (const branch of ["spec/f", "plan/f", "build/f"]) {
+      git("switch", "-qc", branch);
+      expect(write("src/a.ts")).toBe("deny");
+    }
+  });
+
+  it("takes the feature from a branch named feature/<ID>-<name>", () => {
+    const dir = "specs/F4-call-back";
+    put(`${dir}/spec.md`, SPEC);
+    commit();
+    git("switch", "-qc", "feature/F4-call-back");
+    put(`${dir}/plan.md`, PLAN);
+    put(`${dir}/test-plan.md`, "cases");
+    expect(write("public/a.js")).toBe("deny");
+    const sha256 = createHash("sha256").update(`${PLAN}\0cases`).digest("hex");
+    put(`${dir}/test-plan.approved.json`, JSON.stringify({ sha256 }));
+    expect(write("public/a.js")).toBe("pass");
+    expect(write("src/a.ts")).toBe("pass");
+    expect(write(`${dir}/test-plan.approved.JSON`)).toBe("deny");
+  });
+
+  it("blocks product code until the spec is merged, then allows it", () => {
+    git("switch", "-qc", "feature/f");
+    put("specs/f/spec.md", SPEC);
+    put("specs/f/plan.md", PLAN);
+    put("specs/f/test-plan.md", "cases");
+    approvePlan();
     expect(write("src/a.ts")).toBe("deny");
     commit();
     expect(write("src/a.ts")).toBe("deny");
     git("branch", "-f", "main", "HEAD");
     expect(write("src/a.ts")).toBe("pass");
+  });
+
+  it("lets the plan and the test plan be written on the feature branch before any approval", () => {
+    startFeature();
+    expect(write("specs/f/plan.md")).toBe("pass");
+    expect(write("specs/f/test-plan.md")).toBe("pass");
+    expect(write("specs/f/critique.md")).toBe("pass");
   });
 
   it("blocks product code when the approved spec was edited afterwards", () => {
@@ -94,27 +135,44 @@ describe("edit guard", () => {
     expect(write("src/a.ts")).toBe("deny");
   });
 
-  it("blocks tests until the test plan is approved, and again when the plan changes", () => {
-    startBuild();
+  it("blocks tests and code until the plan and the test plan are approved, and again when either changes", () => {
+    startFeature();
     expect(write("tests/unit/new.test.ts")).toBe("deny");
-    approveTestPlan();
+    expect(write("src/a.ts")).toBe("deny");
+    approvePlan();
     expect(write("tests/unit/new.test.ts")).toBe("pass");
+    expect(write("src/a.ts")).toBe("pass");
     put("specs/f/test-plan.md", "other cases");
     expect(write("tests/unit/new.test.ts")).toBe("deny");
+    expect(write("src/a.ts")).toBe("deny");
+    approvePlan();
+    expect(write("src/a.ts")).toBe("pass");
+    put("specs/f/plan.md", `${PLAN}| R1.1 | src/b.ts | tests/unit/b.test.ts |\n`);
+    expect(write("tests/unit/new.test.ts")).toBe("deny");
+    expect(write("src/a.ts")).toBe("deny");
+  });
+
+  it("does not take one of the two files alone for an approved plan", () => {
+    put("specs/f/spec.md", SPEC);
+    commit();
+    git("switch", "-qc", "feature/f");
+    put("specs/f/test-plan.md", "cases");
+    put("specs/f/test-plan.approved.json", JSON.stringify({ sha256: createHash("sha256").update("cases").digest("hex") }));
+    expect(write("src/a.ts")).toBe("deny");
   });
 
   it("watches the Playwright generator, which writes tests through a tool of its own", () => {
     const tool = "mcp__playwright-test__generator_write_test";
     const settings = readFileSync(join(HOOKS, "../settings.json"), "utf8");
     expect(settings).toContain(tool);
-    startBuild();
+    startFeature();
     expect(use(tool, { fileName: "tests/browser/a.spec.ts", code: TEST })).toBe("deny");
-    approveTestPlan();
+    approvePlan();
     expect(use(tool, { fileName: "tests/browser/a.spec.ts", code: TEST })).toBe("pass");
     expect(use(tool, { fileName: "tests/unit/old.test.ts", code: "" })).toBe("ask");
   });
 
-  it("blocks Claude from approving the test plan, but not from naming it", () => {
+  it("blocks Claude from approving the plan and the test plan, but not from naming the command", () => {
     startBuild();
     expect(write("specs/f/test-plan.approved.json")).toBe("deny");
     expect(use("Bash", { command: "npm run approve:test-plan" })).toBe("deny");
@@ -135,7 +193,6 @@ describe("edit guard", () => {
 
   it("lets the healer change a locator, and sends a changed check or a skip to a person", () => {
     startBuild();
-    approveTestPlan();
     const file = "tests/browser/a.spec.ts";
     put(file, TEST);
     const healer = "playwright-test-healer";
@@ -148,13 +205,11 @@ describe("edit guard", () => {
 
   it("sends a test loosened by the builder to a person too", () => {
     startBuild();
-    approveTestPlan();
     expect(edit("tests/unit/old.test.ts", "toBe(1)", "toBeTruthy()")).toBe("ask");
   });
 
   it("keeps the test writer away from the code", () => {
     startBuild();
-    approveTestPlan();
     expect(use("Read", { file_path: join(root, "src/a.ts") }, "test-writer")).toBe("deny");
     expect(use("Grep", { pattern: "x" }, "test-writer")).toBe("deny");
     expect(use("Read", { file_path: join(root, "specs/f/spec.md") }, "test-writer")).toBe("pass");
@@ -192,16 +247,39 @@ describe("stop gate", () => {
     expect(third.systemMessage).toContain("NEEDS A PERSON");
   });
 
-  it("blocks a plan that misses a criterion or has no critique", () => {
+  it("blocks a plan that misses a criterion, has no test plan or has no critique", () => {
     put("specs/f/spec.md", `${SPEC}- **R1.2** Given d, when e, then f.\n`);
     commit();
-    git("switch", "-qc", "plan/f");
+    git("switch", "-qc", "feature/f");
     put("specs/f/plan.md", PLAN);
     expect(stop().reason).toContain("R1.2");
     put("specs/f/plan.md", `${PLAN}| R1.2 | x | y |\n`);
-    expect(stop().reason).toContain("critique.md");
+    expect(stop().reason).toContain("test-plan.md");
+    put("specs/f/test-plan.md", "cases");
+    // The third failed round in a row is not a block any more: the gate calls for a person, with the same reason.
+    expect(stop().systemMessage).toContain("critique.md");
     put("specs/f/critique.md", "No findings");
     expect(stop()).toEqual({});
+  });
+
+  it("blocks product files that reached a feature branch before the approval, or outside one", () => {
+    startFeature();
+    put("src/a.ts", "x");
+    expect(stop().reason).toContain("before a person approved");
+    approvePlan();
+    expect(stop()).toEqual({});
+    put("specs/f/plan.md", `${PLAN}more\n`);
+    expect(stop().reason).toContain("before a person approved");
+    git("switch", "-qc", "build/f");
+    expect(stop().reason).toContain("outside a feature/* branch");
+  });
+
+  it("blocks a build whose spec is no longer the one merged to main", () => {
+    startBuild();
+    put("src/a.ts", "x");
+    expect(stop()).toEqual({});
+    put("specs/f/spec.md", "### R1: Flag\n- **R1.1** Given a, when b, then anything.\n");
+    expect(stop().reason).toContain("spec.md is not the one merged to main");
   });
 
   it("blocks a build while checks fail, and one that changed a control file through the shell", () => {
